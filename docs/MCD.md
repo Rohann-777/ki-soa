@@ -21,6 +21,12 @@ L'administrateur est un compte plateforme sans exploitation (`farm_id` nul).
 
 ## Diagramme entité–relation
 
+Pour la lisibilité, le diagramme ne trace le lien vers `FARMS` que pour les tables
+de premier niveau : les autres tables métier portent aussi un `farm_id` (visible
+dans leurs attributs). Le lien vers l'auteur (`user_id`) des sorties de lot,
+dépenses et recettes n'est pas tracé non plus, et les colonnes `created_at` et
+`updated_at` sont omises.
+
 ```mermaid
 erDiagram
     FARMS ||--o{ USERS : "emploie"
@@ -91,7 +97,7 @@ erDiagram
     PRODUCTIONS {
         bigint id PK
         bigint farm_id FK
-        string name
+        string name "unique par exploitation"
         string unit
         text description
     }
@@ -108,13 +114,14 @@ erDiagram
         int initial_headcount
         int current_headcount
         decimal initial_avg_weight_kg
+        text notes
     }
     ACTIVITIES {
         bigint id PK
         bigint farm_id FK
         bigint batch_id FK
         bigint user_id FK
-        string type
+        string type "cleaning | vaccination | weighing | treatment | weaning | transfer | maintenance | observation"
         datetime performed_at
         text description
         decimal cost
@@ -186,7 +193,7 @@ erDiagram
         bigint stock_movement_id FK "nullable, unique"
         bigint activity_id FK "nullable, unique"
         bigint user_id FK
-        string category
+        string category "feed | health | labor | energy | transport | maintenance | other"
         string label
         decimal amount
         date spent_on
@@ -197,7 +204,7 @@ erDiagram
         bigint batch_id FK "nullable"
         bigint batch_output_id FK "nullable, unique"
         bigint user_id FK
-        string category
+        string category "pig_sale | piglet_sale | breeder_sale | manure_sale | other"
         string label
         decimal amount
         date received_on
@@ -220,14 +227,17 @@ erDiagram
 
 1. **Stock jamais négatif** : une distribution est enregistrée dans une transaction
    qui verrouille la ligne de l'intrant (`SELECT … FOR UPDATE`), vérifie la quantité
-   disponible, crée la distribution et le mouvement de consommation puis décrémente
-   le stock. Une contrainte `CHECK (quantity_available >= 0)` sert de dernier filet.
+   disponible, crée le mouvement de consommation scellé, décrémente le stock, puis
+   enregistre la distribution rattachée à ce mouvement. Trois contraintes `CHECK`
+   servent de dernier filet : `inputs.quantity_available >= 0`,
+   `stock_movements.stock_after >= 0` et `stock_after = stock_before + quantity`.
 2. **Concurrence** : le verrou de ligne sérialise deux distributions simultanées
    sur le même aliment ; la seconde lit le stock déjà diminué et est refusée si
    la quantité ne suffit plus.
-3. **Mouvements immuables** : un mouvement de stock n'est jamais modifié ni supprimé ;
-   une erreur se corrige par un mouvement d'ajustement. La quantité est une variation
-   signée : `stock_after = stock_before + quantity`.
+3. **Mouvements immuables** : un mouvement de stock n'est jamais modifié ni supprimé
+   (la table n'a d'ailleurs pas de colonne `updated_at`) ; une erreur se corrige par
+   un mouvement d'ajustement. La quantité est une variation signée :
+   `stock_after = stock_before + quantity`.
 4. **Pas de double comptage financier** : la dépense d'aliment naît à l'achat
    (mouvement `entry`), pas à la consommation. Le coût alimentaire d'un lot est
    calculé (consommations × prix unitaire scellé sur chaque mouvement).
@@ -236,12 +246,17 @@ erDiagram
    Ces écritures générées ne se modifient qu'à la source.
 5. **Effectif d'un lot** : `current_headcount = initial_headcount − Σ batch_outputs.head_count`.
 6. **Prévision de rupture** (module personnel) :
-   - consommation journalière = moyenne des distributions des 14 derniers jours,
-     ou à défaut Σ (ration × effectif) des lots actifs ;
+   - consommation journalière = moyenne des distributions des 14 derniers jours
+     (ou depuis la première distribution si elle est plus récente), dès que l'on
+     dispose d'au moins 3 jours d'historique ; à défaut, Σ (ration en vigueur ×
+     effectif) des lots en cours ;
    - jours restants = stock ÷ consommation journalière ;
+   - date de rupture = aujourd'hui + jours restants ;
    - date limite de commande = date de rupture − délai de réapprovisionnement ;
    - quantité suggérée = conso × (délai + couverture cible) − stock,
-     arrondie au conditionnement supérieur.
+     arrondie au conditionnement supérieur ;
+   - une seule prévision par intrant, recalculée en file après chaque mouvement
+     de stock et pour tous les intrants chaque nuit à 05:00.
 
 ## Cryptographie
 
@@ -270,9 +285,24 @@ hash(n) = HMAC-SHA256( LEDGER_KEY, JSON{ previous_hash, farm_id, input_id, batch
   et l'égalité entre `inputs.quantity_available` et le dernier `stock_after`.
 - Implémentation : `LedgerSigner` (sceau), `LedgerVerifier` (contrôle),
   commande `php artisan stock:verify`, route `GET /api/inputs/{id}/ledger`.
+- Contrôle automatique chaque nuit à 02:00 : en cas d'altération, les responsables
+  de l'exploitation concernée sont alertés (dans l'interface et par e-mail) et
+  l'incident est consigné dans le journal de sécurité.
 
 ### Confidentialité : chiffrement de données personnelles
 
 `users.phone` est chiffré par le cast `encrypted` de Laravel (AES-256-CBC avec
 authentification MAC, clé `APP_KEY`). La base ne contient que le texte chiffré ;
 l'application le déchiffre à la lecture.
+
+## Tables techniques
+
+Hors du modèle métier, l'application utilise les tables standard de Laravel :
+
+| Table | Rôle |
+|---|---|
+| `personal_access_tokens` | Jetons Sanctum (empreinte SHA-256 du jeton, expiration après 8 h, purge chaque nuit à 03:00) |
+| `notifications` | Alertes affichées dans l'interface : stock critique, altération du journal de stock |
+| `jobs`, `failed_jobs`, `job_batches` | File de tâches : alertes, prévisions, contrôles du journal |
+| `cache`, `cache_locks` | Statistiques du tableau de bord par exploitation, limites de requêtes, verrous des tâches uniques |
+| `password_reset_tokens`, `sessions` | Créées par Laravel, non utilisées par l'API (authentification par jeton) |
