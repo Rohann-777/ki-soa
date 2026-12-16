@@ -1,12 +1,16 @@
 <?php
 
 use App\Http\Controllers\Api\ActivityController;
+use App\Http\Controllers\Api\Admin\FarmAdminController;
+use App\Http\Controllers\Api\Admin\PlatformOverviewController;
+use App\Http\Controllers\Api\Admin\UserAdminController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BatchOutputController;
 use App\Http\Controllers\Api\BatchPerformanceController;
 use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\ExpenseController;
+use App\Http\Controllers\Api\FarmSettingsController;
 use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\InputController;
@@ -43,10 +47,24 @@ Route::middleware(['auth:sanctum', 'active'])->prefix('notifications')->group(fu
 });
 
 /*
+| Administration de la plateforme : exploitations, comptes, rôles.
+| Réservée à l'administrateur, qui n'a pas accès aux données d'élevage.
+*/
+Route::middleware(['auth:sanctum', 'active', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('overview', PlatformOverviewController::class)->name('overview');
+    Route::apiResource('farms', FarmAdminController::class)->except(['destroy']);
+    Route::apiResource('users', UserAdminController::class)->except(['destroy']);
+});
+
+/*
 | Données d'élevage : réservées au personnel d'une exploitation
 | (responsable, technicien). Le détail des droits est dans les Policies.
 */
 Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(function () {
+    Route::get('farm', [FarmSettingsController::class, 'show'])->name('farm.show');
+    Route::patch('farm', [FarmSettingsController::class, 'update'])->name('farm.update');
+    Route::get('staff', [FarmSettingsController::class, 'staff'])->name('staff.index');
+
     Route::apiResource('buildings', BuildingController::class);
     Route::apiResource('productions', ProductionController::class);
 
