@@ -75,6 +75,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/buildings/buildings-page').then((m) => m.BuildingsPage),
       },
       {
+        path: 'finance',
+        canActivate: [roleGuard('manager')],
+        title: "Finances — Ki'soa",
+        loadComponent: () => import('./features/finance/finance-page').then((m) => m.FinancePage),
+      },
+      {
         path: 'admin',
         canActivate: [roleGuard('admin')],
         title: "Administration — Ki'soa",

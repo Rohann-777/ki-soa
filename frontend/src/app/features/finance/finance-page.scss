@@ -1,0 +1,83 @@
+.period {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    width: 170px;
+  }
+}
+
+.totals {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.total {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 20px;
+
+  .value {
+    font: var(--mat-sys-headline-small);
+  }
+
+  &.margin {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.margin.loss {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+.label {
+  font: var(--mat-sys-body-small);
+  opacity: 0.8;
+}
+
+.breakdown {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.bar-line {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin-bottom: 10px;
+
+  .bar {
+    grid-column: 1 / -1;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--mat-sys-surface-container-high);
+    overflow: hidden;
+  }
+
+  .fill {
+    height: 100%;
+  }
+
+  .expense {
+    background: var(--mat-sys-tertiary);
+  }
+
+  .revenue {
+    background: var(--mat-sys-primary);
+  }
+}
+
+.tabs {
+  margin-top: 8px;
+}
+
+.intro {
+  margin: 16px 0 8px;
+}
