@@ -1,0 +1,8 @@
+# Fichiers de l'éditeur / du système
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Énoncé du projet (document de l'enseignant, non versionné)
+/Projet Laravel.pdf
