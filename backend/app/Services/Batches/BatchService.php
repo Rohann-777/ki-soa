@@ -4,6 +4,7 @@ namespace App\Services\Batches;
 
 use App\Enums\BatchStatus;
 use App\Enums\BuildingState;
+use App\Events\CampaignCompleted;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Batch;
 use App\Models\Building;
@@ -60,7 +61,7 @@ final class BatchService
      */
     public function complete(Batch $batch, CarbonInterface $endedOn): Batch
     {
-        return $this->transition($batch, BatchStatus::Completed, function (Batch $locked) use ($endedOn) {
+        $completed = $this->transition($batch, BatchStatus::Completed, function (Batch $locked) use ($endedOn) {
             if ($locked->current_headcount > 0) {
                 throw new BusinessRuleException("Il reste {$locked->current_headcount} animal(aux) dans le lot {$locked->code} : enregistrez leurs sorties avant de le clôturer.");
             }
@@ -71,6 +72,10 @@ final class BatchService
 
             $locked->ended_on = $endedOn;
         });
+
+        CampaignCompleted::dispatch($completed);
+
+        return $completed;
     }
 
     /** Planifié → annulé (le lot n'a jamais commencé). */

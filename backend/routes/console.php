@@ -1,6 +1,7 @@
 <?php
 
 use App\Jobs\RecomputeAllForecasts;
+use App\Jobs\VerifyStockLedgers;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -10,6 +11,9 @@ use Illuminate\Support\Facades\Schedule;
 | En développement : php artisan schedule:work
 | Les jobs sont exécutés par le worker : php artisan queue:work
 */
+
+// Cryptographie : contrôle de tous les journaux de stock, alerte si altération.
+Schedule::job(new VerifyStockLedgers)->dailyAt('02:00')->name('controle-journal-stock');
 
 // Module personnel : le temps qui passe rapproche la rupture, même sans mouvement.
 Schedule::job(new RecomputeAllForecasts)->dailyAt('05:00')->name('recalcul-previsions');
