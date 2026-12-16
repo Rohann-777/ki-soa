@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\InputController;
+use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProductionController;
 use App\Http\Controllers\Api\RationController;
 use App\Http\Controllers\Api\RevenueController;
@@ -31,6 +32,13 @@ Route::prefix('auth')->group(function () {
         Route::get('me', [AuthController::class, 'me'])->name('auth.me');
         Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
     });
+});
+
+// Notifications : tout utilisateur connecté (y compris l'administrateur).
+Route::middleware(['auth:sanctum', 'active'])->prefix('notifications')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('read-all', [NotificationController::class, 'markAllAsRead'])->name('notifications.read-all');
+    Route::post('{id}/read', [NotificationController::class, 'markAsRead'])->name('notifications.read');
 });
 
 /*
