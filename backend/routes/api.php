@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BatchOutputController;
 use App\Http\Controllers\Api\BatchPerformanceController;
 use App\Http\Controllers\Api\BuildingController;
+use App\Http\Controllers\Api\DashboardController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FarmSettingsController;
 use App\Http\Controllers\Api\FeedDistributionController;
@@ -61,6 +62,8 @@ Route::middleware(['auth:sanctum', 'active', 'role:admin'])->prefix('admin')->na
 | (responsable, technicien). Le détail des droits est dans les Policies.
 */
 Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(function () {
+    Route::get('dashboard', DashboardController::class)->name('dashboard');
+
     Route::get('farm', [FarmSettingsController::class, 'show'])->name('farm.show');
     Route::patch('farm', [FarmSettingsController::class, 'update'])->name('farm.update');
     Route::get('staff', [FarmSettingsController::class, 'staff'])->name('staff.index');
