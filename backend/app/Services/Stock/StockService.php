@@ -3,6 +3,8 @@
 namespace App\Services\Stock;
 
 use App\Enums\StockMovementType;
+use App\Events\StockCritical;
+use App\Events\StockMovementRecorded;
 use App\Exceptions\BusinessRuleException;
 use App\Exceptions\InsufficientStockException;
 use App\Models\Batch;
@@ -206,6 +208,14 @@ final class StockService
         $movement->save();
 
         $locked->forceFill(['quantity_available' => $after])->save();
+
+        // Diffusés après le commit seulement (ShouldDispatchAfterCommit).
+        StockMovementRecorded::dispatch($movement);
+
+        $threshold = Decimal::normalize($locked->alert_threshold);
+        if (bccomp($before, $threshold, 3) > 0 && bccomp($after, $threshold, 3) <= 0) {
+            StockCritical::dispatch($locked, $after);
+        }
 
         return $movement;
     }
