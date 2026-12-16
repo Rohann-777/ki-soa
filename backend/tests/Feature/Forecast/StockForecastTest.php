@@ -33,6 +33,10 @@ class StockForecastTest extends TestCase
     {
         parent::setUp();
 
+        // Horloge figée à midi : les distributions du jour datées à 7 h ne
+        // tombent pas "dans le futur" quand la suite tourne entre 0 h et 7 h.
+        $this->travelTo(today()->setTime(12, 0));
+
         $this->manager = User::factory()->manager()->create();
         $this->manager->farm->update(['target_coverage_days' => 30]);
         $this->feed = Input::factory()->for($this->manager->farm)->create([

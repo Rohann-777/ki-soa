@@ -31,6 +31,10 @@ class DashboardTest extends TestCase
     {
         parent::setUp();
 
+        // Horloge figée à midi : les distributions du jour datées à 7 h ne
+        // tombent pas "dans le futur" quand la suite tourne entre 0 h et 7 h.
+        $this->travelTo(today()->setTime(12, 0));
+
         $this->farm = Farm::factory()->create();
         $this->manager = User::factory()->manager()->for($this->farm)->create();
         $building = Building::factory()->for($this->farm)->create(['capacity' => 100]);
