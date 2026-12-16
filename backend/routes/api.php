@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\InputController;
+use App\Http\Controllers\Api\ProductionController;
 use App\Http\Controllers\Api\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -30,6 +31,7 @@ Route::prefix('auth')->group(function () {
 */
 Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(function () {
     Route::apiResource('buildings', BuildingController::class);
+    Route::apiResource('productions', ProductionController::class);
 
     Route::apiResource('inputs', InputController::class);
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
