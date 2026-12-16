@@ -50,7 +50,9 @@ import { BatchesApi } from './batches-api';
           <mat-label>Bâtiment</mat-label>
           <mat-select formControlName="building_id">
             @for (b of buildings(); track b.id) {
-              <mat-option [value]="b.id">{{ b.code }} — {{ b.name }} ({{ b.capacity }} places)</mat-option>
+              <mat-option [value]="b.id"
+                >{{ b.code }} — {{ b.name }} ({{ b.capacity }} places)</mat-option
+              >
             }
           </mat-select>
           <mat-hint>Seuls les bâtiments en service sont proposés.</mat-hint>
@@ -103,7 +105,9 @@ import { BatchesApi } from './batches-api';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="batch-form" [disabled]="saving()">Créer le lot</button>
+      <button mat-flat-button type="submit" form="batch-form" [disabled]="saving()">
+        Créer le lot
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -115,7 +119,9 @@ export class BatchFormDialog {
     url: '/api/buildings',
     params: { state: 'operational', per_page: 100 },
   }));
-  private readonly productionsResource = httpResource<{ data: Production[] }>(() => '/api/productions');
+  private readonly productionsResource = httpResource<{ data: Production[] }>(
+    () => '/api/productions',
+  );
 
   protected readonly buildings = computed(() => this.buildingsResource.value()?.data ?? []);
   protected readonly productions = computed(() => this.productionsResource.value()?.data ?? []);

@@ -42,7 +42,10 @@ export class DashboardPage {
 
     return monthly.map((m) => ({
       ...m,
-      label: new Date(`${m.month}-01T00:00:00`).toLocaleDateString('fr-FR', { month: 'short', year: '2-digit' }),
+      label: new Date(`${m.month}-01T00:00:00`).toLocaleDateString('fr-FR', {
+        month: 'short',
+        year: '2-digit',
+      }),
       revenuesPct: (Number(m.revenues) / max) * 100,
       expensesPct: (Number(m.expenses) / max) * 100,
     }));

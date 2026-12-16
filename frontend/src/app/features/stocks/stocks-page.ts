@@ -70,7 +70,10 @@ import { InputFormDialog } from './input-form-dialog';
             <input matInput [formControl]="search" (input)="page.set(1)" />
             <mat-icon matSuffix>search</mat-icon>
           </mat-form-field>
-          <mat-slide-toggle [checked]="criticalOnly()" (change)="criticalOnly.set($event.checked); page.set(1)">
+          <mat-slide-toggle
+            [checked]="criticalOnly()"
+            (change)="criticalOnly.set($event.checked); page.set(1)"
+          >
             Stocks critiques seulement
           </mat-slide-toggle>
         </div>
@@ -103,7 +106,9 @@ import { InputFormDialog } from './input-form-dialog';
           </ng-container>
           <ng-container matColumnDef="threshold">
             <th mat-header-cell *matHeaderCellDef class="num">Seuil</th>
-            <td mat-cell *matCellDef="let i" class="num">{{ i.alert_threshold | number: '1.0-3' }}</td>
+            <td mat-cell *matCellDef="let i" class="num">
+              {{ i.alert_threshold | number: '1.0-3' }}
+            </td>
           </ng-container>
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef></th>
@@ -124,13 +129,21 @@ import { InputFormDialog } from './input-form-dialog';
           <tr mat-header-row *matHeaderRowDef="columns"></tr>
           <tr mat-row *matRowDef="let row; columns: columns"></tr>
           <tr class="mat-row" *matNoDataRow>
-            <td class="mat-cell muted" [attr.colspan]="columns.length">Aucun intrant sur cette sélection.</td>
+            <td class="mat-cell muted" [attr.colspan]="columns.length">
+              Aucun intrant sur cette sélection.
+            </td>
           </tr>
         </table>
       </div>
 
       @if (meta(); as m) {
-        <mat-paginator [length]="m.total" [pageSize]="m.per_page" [pageIndex]="m.current_page - 1" [hidePageSize]="true" (page)="onPage($event)" />
+        <mat-paginator
+          [length]="m.total"
+          [pageSize]="m.per_page"
+          [pageIndex]="m.current_page - 1"
+          [hidePageSize]="true"
+          (page)="onPage($event)"
+        />
       }
     </mat-card>
   `,
@@ -145,7 +158,9 @@ export class StocksPage {
   protected readonly category = signal('');
   protected readonly criticalOnly = signal(false);
   protected readonly search = new FormControl('', { nonNullable: true });
-  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), { initialValue: '' });
+  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), {
+    initialValue: '',
+  });
   protected readonly page = signal(1);
 
   protected readonly resource = httpResource<Paginated<Input>>(() => ({
@@ -159,7 +174,15 @@ export class StocksPage {
   }));
   protected readonly inputs = computed(() => this.resource.value()?.data ?? []);
   protected readonly meta = computed(() => this.resource.value()?.meta);
-  protected readonly columns = ['name', 'category', 'quantity', 'threshold', 'status', 'price', 'value'];
+  protected readonly columns = [
+    'name',
+    'category',
+    'quantity',
+    'threshold',
+    'status',
+    'price',
+    'value',
+  ];
 
   protected onPage(event: PageEvent): void {
     this.page.set(event.pageIndex + 1);

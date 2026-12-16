@@ -64,7 +64,9 @@ export class ActivitiesPage {
   protected readonly from = signal('');
   protected readonly to = signal('');
   protected readonly search = new FormControl('', { nonNullable: true });
-  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), { initialValue: '' });
+  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), {
+    initialValue: '',
+  });
   protected readonly sort = signal('-performed_at');
   protected readonly page = signal(1);
   protected readonly perPage = signal(15);
@@ -87,17 +89,41 @@ export class ActivitiesPage {
   protected readonly activities = computed(() => this.resource.value()?.data ?? []);
   protected readonly meta = computed(() => this.resource.value()?.meta);
 
-  private readonly batchesResource = httpResource<Paginated<Batch>>(() => ({ url: '/api/batches', params: { per_page: 100 } }));
+  private readonly batchesResource = httpResource<Paginated<Batch>>(() => ({
+    url: '/api/batches',
+    params: { per_page: 100 },
+  }));
   protected readonly batches = computed(() => this.batchesResource.value()?.data ?? []);
-  private readonly buildingsResource = httpResource<Paginated<Building>>(() => ({ url: '/api/buildings', params: { per_page: 100 } }));
+  private readonly buildingsResource = httpResource<Paginated<Building>>(() => ({
+    url: '/api/buildings',
+    params: { per_page: 100 },
+  }));
   protected readonly buildings = computed(() => this.buildingsResource.value()?.data ?? []);
   private readonly staffResource = httpResource<{ data: StaffMember[] }>(() => '/api/staff');
   protected readonly staff = computed(() => this.staffResource.value()?.data ?? []);
 
-  protected readonly columns = ['performed_at', 'type', 'batch', 'building', 'description', 'user', 'cost', 'actions'];
+  protected readonly columns = [
+    'performed_at',
+    'type',
+    'batch',
+    'building',
+    'description',
+    'user',
+    'cost',
+    'actions',
+  ];
 
   protected readonly hasFilters = computed(
-    () => !!(this.batchId() || this.buildingId() || this.type() || this.userId() || this.from() || this.to() || this.searchTerm()),
+    () =>
+      !!(
+        this.batchId() ||
+        this.buildingId() ||
+        this.type() ||
+        this.userId() ||
+        this.from() ||
+        this.to() ||
+        this.searchTerm()
+      ),
   );
 
   protected setFilter(apply: () => void): void {
@@ -118,7 +144,13 @@ export class ActivitiesPage {
 
   /** Tri serveur : "-colonne" = décroissant (liste blanche côté API). */
   protected onSort(sort: Sort): void {
-    this.sort.set(!sort.direction ? '-performed_at' : sort.direction === 'asc' ? sort.active : `-${sort.active}`);
+    this.sort.set(
+      !sort.direction
+        ? '-performed_at'
+        : sort.direction === 'asc'
+          ? sort.active
+          : `-${sort.active}`,
+    );
     this.page.set(1);
   }
 
@@ -141,7 +173,7 @@ export class ActivitiesPage {
 
   protected remove(activity: Activity): void {
     confirmAction(this.dialog, {
-      title: 'Supprimer l\'activité',
+      title: "Supprimer l'activité",
       message: `${activity.type.label} du ${new Date(activity.performed_at).toLocaleDateString('fr-FR')} (lot ${activity.batch.code}). La dépense liée sera aussi supprimée.`,
       confirm: 'Supprimer',
       danger: true,

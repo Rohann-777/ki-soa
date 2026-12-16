@@ -19,7 +19,14 @@ const REFRESH_MS = 60_000;
  */
 @Component({
   selector: 'app-notification-bell',
-  imports: [DatePipe, MatBadgeModule, MatButtonModule, MatDividerModule, MatIconModule, MatMenuModule],
+  imports: [
+    DatePipe,
+    MatBadgeModule,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatMenuModule,
+  ],
   template: `
     <button
       mat-icon-button
@@ -41,7 +48,12 @@ const REFRESH_MS = 60_000;
       <mat-divider />
 
       @for (notification of items(); track notification.id) {
-        <button mat-menu-item class="item" [class.unread]="!notification.read_at" (click)="markAsRead(notification)">
+        <button
+          mat-menu-item
+          class="item"
+          [class.unread]="!notification.read_at"
+          (click)="markAsRead(notification)"
+        >
           <mat-icon [class.danger]="notification.type === 'ledger_tampered'">
             {{ notification.type === 'ledger_tampered' ? 'gpp_bad' : 'inventory_2' }}
           </mat-icon>
@@ -107,7 +119,9 @@ export class NotificationBell {
 
   protected markAsRead(notification: AppNotification): void {
     if (!notification.read_at) {
-      this.http.post(`/api/notifications/${notification.id}/read`, {}).subscribe(() => this.notifications.reload());
+      this.http
+        .post(`/api/notifications/${notification.id}/read`, {})
+        .subscribe(() => this.notifications.reload());
     }
   }
 

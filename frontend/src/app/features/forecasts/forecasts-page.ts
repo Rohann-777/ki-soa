@@ -56,7 +56,11 @@ export class ForecastsPage {
   protected readonly statusLabels = STATUS_LABELS;
 
   private readonly farmResource = httpResource<{ data: Farm }>(() => '/api/farm');
-  protected readonly coverage = new FormControl<number | null>(null, [Validators.required, Validators.min(1), Validators.max(180)]);
+  protected readonly coverage = new FormControl<number | null>(null, [
+    Validators.required,
+    Validators.min(1),
+    Validators.max(180),
+  ]);
   protected readonly savingCoverage = signal(false);
 
   constructor() {
@@ -80,7 +84,9 @@ export class ForecastsPage {
 
   protected refresh(): void {
     this.http.post<{ message: string }>('/api/forecasts/refresh', {}).subscribe(({ message }) => {
-      this.notifier.success(`${message} Le calcul s'exécute en arrière-plan (worker de file d'attente).`);
+      this.notifier.success(
+        `${message} Le calcul s'exécute en arrière-plan (worker de file d'attente).`,
+      );
       setTimeout(() => this.resource.reload(), 3000);
     });
   }
@@ -95,7 +101,9 @@ export class ForecastsPage {
       next: () => {
         this.savingCoverage.set(false);
         this.coverage.markAsPristine();
-        this.notifier.success('Couverture cible enregistrée. Relancez le calcul pour mettre à jour les quantités suggérées.');
+        this.notifier.success(
+          'Couverture cible enregistrée. Relancez le calcul pour mettre à jour les quantités suggérées.',
+        );
       },
       error: () => this.savingCoverage.set(false),
     });

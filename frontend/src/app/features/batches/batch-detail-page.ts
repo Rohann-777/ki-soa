@@ -58,13 +58,19 @@ export class BatchDetailPage {
   private readonly notifier = inject(Notifier);
   private readonly fb = inject(FormBuilder);
 
-  protected readonly batchResource = httpResource<{ data: Batch }>(() => `/api/batches/${this.id()}`);
+  protected readonly batchResource = httpResource<{ data: Batch }>(
+    () => `/api/batches/${this.id()}`,
+  );
   protected readonly batch = computed(() => this.batchResource.value()?.data);
 
-  private readonly rationsResource = httpResource<{ data: Ration[] }>(() => `/api/batches/${this.id()}/rations`);
+  private readonly rationsResource = httpResource<{ data: Ration[] }>(
+    () => `/api/batches/${this.id()}/rations`,
+  );
   protected readonly rations = computed(() => this.rationsResource.value()?.data ?? []);
 
-  private readonly outputsResource = httpResource<{ data: BatchOutput[] }>(() => `/api/batches/${this.id()}/outputs`);
+  private readonly outputsResource = httpResource<{ data: BatchOutput[] }>(
+    () => `/api/batches/${this.id()}/outputs`,
+  );
   protected readonly outputs = computed(() => this.outputsResource.value()?.data ?? []);
 
   // Résultats économiques : réservés au responsable (pas de requête sinon).
@@ -74,24 +80,40 @@ export class BatchDetailPage {
   protected readonly performance = computed(() => this.performanceResource.value()?.data);
 
   private readonly feedsResource = httpResource<Paginated<Input>>(() =>
-    this.auth.isManager() ? { url: '/api/inputs', params: { category: 'feed', active: 1, per_page: 100 } } : undefined,
+    this.auth.isManager()
+      ? { url: '/api/inputs', params: { category: 'feed', active: 1, per_page: 100 } }
+      : undefined,
   );
   protected readonly feeds = computed(() => this.feedsResource.value()?.data ?? []);
 
   /** Un technicien n'enregistre que des mortalités ; ventes et réformes : responsable. */
   protected readonly outputTypes = computed(() =>
-    this.options.list('batch_output_types').filter((t) => this.auth.isManager() || t.value === 'mortality'),
+    this.options
+      .list('batch_output_types')
+      .filter((t) => this.auth.isManager() || t.value === 'mortality'),
   );
 
   protected readonly isActive = computed(() => this.batch()?.status.value === 'active');
   protected readonly rationColumns = ['input', 'kg', 'period', 'need', 'actions'];
-  protected readonly outputColumns = ['date', 'type', 'heads', 'weight', 'amount', 'notes', 'user', 'actions'];
+  protected readonly outputColumns = [
+    'date',
+    'type',
+    'heads',
+    'weight',
+    'amount',
+    'notes',
+    'user',
+    'actions',
+  ];
   protected readonly errorMessage = errorMessage;
   protected readonly saving = signal(false);
 
   protected readonly rationForm = this.fb.group({
     input_id: [null as number | null, Validators.required],
-    kg_per_head_per_day: [null as number | null, [Validators.required, Validators.min(0.001), Validators.max(10)]],
+    kg_per_head_per_day: [
+      null as number | null,
+      [Validators.required, Validators.min(0.001), Validators.max(10)],
+    ],
     starts_on: [new Date() as Date | null, Validators.required],
   });
 
@@ -115,13 +137,22 @@ export class BatchDetailPage {
   protected transition(action: 'start' | 'complete' | 'cancel'): void {
     const batch = this.batch()!;
     const texts = {
-      start: { title: 'Démarrer le lot', message: `Les animaux du lot ${batch.code} sont arrivés ?`, confirm: 'Démarrer' },
+      start: {
+        title: 'Démarrer le lot',
+        message: `Les animaux du lot ${batch.code} sont arrivés ?`,
+        confirm: 'Démarrer',
+      },
       complete: {
         title: 'Clôturer le lot',
         message: `Le lot ${batch.code} sera clôturé aujourd'hui. Toutes les sorties d'animaux doivent être enregistrées.`,
         confirm: 'Clôturer',
       },
-      cancel: { title: 'Annuler le lot', message: `Le lot ${batch.code} ne démarrera jamais.`, confirm: 'Annuler le lot', danger: true },
+      cancel: {
+        title: 'Annuler le lot',
+        message: `Le lot ${batch.code} ne démarrera jamais.`,
+        confirm: 'Annuler le lot',
+        danger: true,
+      },
     }[action];
 
     confirmAction(this.dialog, texts).subscribe((ok) => {
@@ -146,10 +177,15 @@ export class BatchDetailPage {
       .subscribe({
         next: () => {
           this.notifier.success('Ration ajoutée.');
-          this.rationForm.reset({ input_id: null, kg_per_head_per_day: null, starts_on: new Date() });
+          this.rationForm.reset({
+            input_id: null,
+            kg_per_head_per_day: null,
+            starts_on: new Date(),
+          });
           this.rationsResource.reload();
         },
-        error: (e: HttpErrorResponse) => applyServerErrors(this.rationForm, e).forEach((m) => this.notifier.error(m)),
+        error: (e: HttpErrorResponse) =>
+          applyServerErrors(this.rationForm, e).forEach((m) => this.notifier.error(m)),
       });
   }
 
@@ -167,7 +203,9 @@ export class BatchDetailPage {
       message: `Supprimer la ration de ${ration.input.name} ?`,
       confirm: 'Supprimer',
       danger: true,
-    }).subscribe((ok) => ok && this.api.deleteRation(ration.id).subscribe(() => this.rationsResource.reload()));
+    }).subscribe(
+      (ok) => ok && this.api.deleteRation(ration.id).subscribe(() => this.rationsResource.reload()),
+    );
   }
 
   protected recordOutput(): void {
@@ -193,7 +231,12 @@ export class BatchDetailPage {
         next: () => {
           this.saving.set(false);
           this.notifier.success('Sortie enregistrée.');
-          this.outputForm.reset({ type: value.type, head_count: 1, occurred_on: new Date(), notes: '' });
+          this.outputForm.reset({
+            type: value.type,
+            head_count: 1,
+            occurred_on: new Date(),
+            notes: '',
+          });
           this.refresh();
         },
         error: (e: HttpErrorResponse) => {

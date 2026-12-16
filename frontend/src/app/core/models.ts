@@ -92,7 +92,12 @@ export interface Dashboard {
   };
   finance?: {
     month_to_date: { expenses: string; revenues: string; margin: string };
-    year_to_date: { expenses: string; revenues: string; margin: string; margin_rate: string | null };
+    year_to_date: {
+      expenses: string;
+      revenues: string;
+      margin: string;
+      margin_rate: string | null;
+    };
     monthly: { month: string; expenses: string; revenues: string; margin: string }[];
   };
   unread_notifications: number;
@@ -194,7 +199,16 @@ export interface BatchOutput {
 }
 
 export interface BatchPerformance {
-  batch: { id: number; code: string; status: string; building: string; production: string; started_on: string; ended_on: string | null; duration_days: number };
+  batch: {
+    id: number;
+    code: string;
+    status: string;
+    building: string;
+    production: string;
+    started_on: string;
+    ended_on: string | null;
+    duration_days: number;
+  };
   technical: {
     initial_headcount: number;
     current_headcount: number;
@@ -270,7 +284,13 @@ export interface FeedDistribution {
 }
 
 export interface StockForecast {
-  input: { id: number; name: string; unit: string; quantity_available: string; lead_time_days: number };
+  input: {
+    id: number;
+    name: string;
+    unit: string;
+    quantity_available: string;
+    lead_time_days: number;
+  };
   status: ForecastStatus;
   method: Labelled;
   avg_daily_consumption: string;

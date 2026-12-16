@@ -13,7 +13,15 @@ import { applyServerErrors, errorMessage, toApiDate } from '../../shared/forms';
 
 @Component({
   selector: 'app-building-form-dialog',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDatepickerModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   template: `
     <h2 mat-dialog-title>{{ building ? 'Modifier ' + building.code : 'Nouveau bâtiment' }}</h2>
     <mat-dialog-content>
@@ -66,7 +74,9 @@ import { applyServerErrors, errorMessage, toApiDate } from '../../shared/forms';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="building-form" [disabled]="saving()">Enregistrer</button>
+      <button mat-flat-button type="submit" form="building-form" [disabled]="saving()">
+        Enregistrer
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -82,9 +92,16 @@ export class BuildingFormDialog {
     code: [this.building?.code ?? '', [Validators.required, Validators.maxLength(20)]],
     name: [this.building?.name ?? '', [Validators.required, Validators.maxLength(120)]],
     type: [this.building?.type.value ?? 'finishing', Validators.required],
-    capacity: [this.building?.capacity ?? (null as number | null), [Validators.required, Validators.min(1)]],
+    capacity: [
+      this.building?.capacity ?? (null as number | null),
+      [Validators.required, Validators.min(1)],
+    ],
     state: [this.building?.state.value ?? 'operational'],
-    commissioned_on: [this.building?.commissioned_on ? new Date(this.building.commissioned_on) : (null as Date | null)],
+    commissioned_on: [
+      this.building?.commissioned_on
+        ? new Date(this.building.commissioned_on)
+        : (null as Date | null),
+    ],
     location: [this.building?.location ?? ''],
   });
 
@@ -94,7 +111,11 @@ export class BuildingFormDialog {
       return;
     }
     const value = this.form.getRawValue();
-    const payload = { ...value, commissioned_on: toApiDate(value.commissioned_on), location: value.location || null };
+    const payload = {
+      ...value,
+      commissioned_on: toApiDate(value.commissioned_on),
+      location: value.location || null,
+    };
     const request = this.building
       ? this.http.patch<{ data: Building }>(`/api/buildings/${this.building.id}`, payload)
       : this.http.post<{ data: Building }>('/api/buildings', payload);

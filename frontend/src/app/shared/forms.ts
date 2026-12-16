@@ -87,7 +87,9 @@ export function nowForInput(): string {
 }
 
 /** Retire les valeurs vides (paramètres de filtre d'une URL). */
-export function cleanParams(params: Record<string, string | number | null | undefined>): Record<string, string | number> {
+export function cleanParams(
+  params: Record<string, string | number | null | undefined>,
+): Record<string, string | number> {
   return Object.fromEntries(
     Object.entries(params).filter(([, v]) => v !== null && v !== undefined && v !== ''),
   ) as Record<string, string | number>;

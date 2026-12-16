@@ -40,8 +40,12 @@
     <mat-card appearance="outlined" class="kpi">
       <mat-icon>warehouse</mat-icon>
       <div>
-        <span class="value">{{ d.production_units.operational }} / {{ d.production_units.total }}</span>
-        <span class="label">unités en service · {{ d.production_units.capacity | number }} places</span>
+        <span class="value"
+          >{{ d.production_units.operational }} / {{ d.production_units.total }}</span
+        >
+        <span class="label"
+          >unités en service · {{ d.production_units.capacity | number }} places</span
+        >
       </div>
     </mat-card>
     <mat-card appearance="outlined" class="kpi">
@@ -65,7 +69,12 @@
         @for (stock of d.alerts.critical_stocks; track stock.input_id) {
           <div class="alert-line critical">
             <mat-icon>error</mat-icon>
-            <span><strong>{{ stock.name }}</strong> : stock critique ({{ stock.quantity | number: '1.0-1' }} {{ stock.unit }})</span>
+            <span
+              ><strong>{{ stock.name }}</strong> : stock critique ({{
+                stock.quantity | number: '1.0-1'
+              }}
+              {{ stock.unit }})</span
+            >
           </div>
         }
         @for (order of d.alerts.orders_to_place; track order.input_id) {
@@ -73,7 +82,11 @@
             <mat-icon>local_shipping</mat-icon>
             <span>
               <strong>{{ order.name }}</strong> :
-              {{ order.status === 'order_now' ? 'commander maintenant' : 'commander avant le ' + (order.order_deadline_on | date: 'dd/MM') }}
+              {{
+                order.status === 'order_now'
+                  ? 'commander maintenant'
+                  : 'commander avant le ' + (order.order_deadline_on | date: 'dd/MM')
+              }}
               — {{ order.suggested_order_quantity | number: '1.0-0' }} {{ order.unit }} suggérés
             </span>
           </div>
@@ -84,7 +97,10 @@
         @if (d.next_stockout; as next) {
           <p class="next-stockout">
             Prochaine rupture prévue : <strong>{{ next.input }}</strong> le
-            {{ next.stockout_on | date: 'dd/MM/yyyy' }} ({{ next.days_remaining | number: '1.0-1' }} jours de stock).
+            {{ next.stockout_on | date: 'dd/MM/yyyy' }} ({{
+              next.days_remaining | number: '1.0-1'
+            }}
+            jours de stock).
           </p>
         }
       </mat-card-content>
@@ -139,11 +155,15 @@
           </ng-container>
           <ng-container matColumnDef="quantity">
             <th mat-header-cell *matHeaderCellDef class="num">Disponible</th>
-            <td mat-cell *matCellDef="let item" class="num">{{ item.quantity_available | number: '1.0-1' }} {{ item.unit }}</td>
+            <td mat-cell *matCellDef="let item" class="num">
+              {{ item.quantity_available | number: '1.0-1' }} {{ item.unit }}
+            </td>
           </ng-container>
           <ng-container matColumnDef="threshold">
             <th mat-header-cell *matHeaderCellDef class="num">Seuil</th>
-            <td mat-cell *matCellDef="let item" class="num">{{ item.alert_threshold | number: '1.0-0' }}</td>
+            <td mat-cell *matCellDef="let item" class="num">
+              {{ item.alert_threshold | number: '1.0-0' }}
+            </td>
           </ng-container>
           <ng-container matColumnDef="status">
             <th mat-header-cell *matHeaderCellDef></th>
@@ -154,7 +174,11 @@
             </td>
           </ng-container>
           <tr mat-header-row *matHeaderRowDef="stockColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: stockColumns" [class.row-critical]="row.is_critical"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; columns: stockColumns"
+            [class.row-critical]="row.is_critical"
+          ></tr>
         </table>
       </mat-card-content>
     </mat-card>
@@ -170,7 +194,9 @@
           <div class="activity">
             <div class="activity-head">
               <strong>{{ activity.type }}</strong>
-              <span class="muted">{{ activity.batch }} · {{ activity.performed_at | date: 'dd/MM HH:mm' }}</span>
+              <span class="muted"
+                >{{ activity.batch }} · {{ activity.performed_at | date: 'dd/MM HH:mm' }}</span
+              >
             </div>
             @if (activity.description) {
               <p>{{ activity.description }}</p>
@@ -198,7 +224,9 @@
             <span class="label">Ce mois-ci</span>
             <span>Recettes {{ f.month_to_date.revenues | ariary }}</span>
             <span>Dépenses {{ f.month_to_date.expenses | ariary }}</span>
-            <strong [class.negative]="isNegative(f.month_to_date.margin)">Marge {{ f.month_to_date.margin | ariary }}</strong>
+            <strong [class.negative]="isNegative(f.month_to_date.margin)"
+              >Marge {{ f.month_to_date.margin | ariary }}</strong
+            >
           </div>
           <div>
             <span class="label">Depuis le 1er janvier</span>
@@ -217,8 +245,16 @@
           @for (m of monthlyBars(); track m.month) {
             <div class="month">
               <div class="bars">
-                <div class="bar revenue" [style.height.%]="m.revenuesPct" [matTooltip]="'Recettes : ' + (m.revenues | ariary)"></div>
-                <div class="bar expense" [style.height.%]="m.expensesPct" [matTooltip]="'Dépenses : ' + (m.expenses | ariary)"></div>
+                <div
+                  class="bar revenue"
+                  [style.height.%]="m.revenuesPct"
+                  [matTooltip]="'Recettes : ' + (m.revenues | ariary)"
+                ></div>
+                <div
+                  class="bar expense"
+                  [style.height.%]="m.expensesPct"
+                  [matTooltip]="'Dépenses : ' + (m.expenses | ariary)"
+                ></div>
               </div>
               <span class="month-label">{{ m.label }}</span>
             </div>

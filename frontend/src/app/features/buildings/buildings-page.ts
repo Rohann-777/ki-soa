@@ -42,7 +42,9 @@ import { BuildingFormDialog } from './building-form-dialog';
         <p class="subtitle">Unités de production de l'exploitation</p>
       </div>
       @if (auth.isManager()) {
-        <button mat-flat-button (click)="openBuilding(null)"><mat-icon>add</mat-icon> Nouveau bâtiment</button>
+        <button mat-flat-button (click)="openBuilding(null)">
+          <mat-icon>add</mat-icon> Nouveau bâtiment
+        </button>
       }
     </header>
 
@@ -55,11 +57,15 @@ import { BuildingFormDialog } from './building-form-dialog';
           <table mat-table [dataSource]="buildings()" class="full">
             <ng-container matColumnDef="code">
               <th mat-header-cell *matHeaderCellDef>Code</th>
-              <td mat-cell *matCellDef="let b"><strong>{{ b.code }}</strong></td>
+              <td mat-cell *matCellDef="let b">
+                <strong>{{ b.code }}</strong>
+              </td>
             </ng-container>
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef>Nom</th>
-              <td mat-cell *matCellDef="let b">{{ b.name }}<br /><span class="muted">{{ b.location }}</span></td>
+              <td mat-cell *matCellDef="let b">
+                {{ b.name }}<br /><span class="muted">{{ b.location }}</span>
+              </td>
             </ng-container>
             <ng-container matColumnDef="type">
               <th mat-header-cell *matHeaderCellDef>Type</th>
@@ -76,7 +82,12 @@ import { BuildingFormDialog } from './building-form-dialog';
             <ng-container matColumnDef="state">
               <th mat-header-cell *matHeaderCellDef>État</th>
               <td mat-cell *matCellDef="let b">
-                <span class="tag" [class.active]="b.state.value === 'operational'" [class.planned]="b.state.value === 'maintenance'" [class.cancelled]="b.state.value === 'out_of_service'">
+                <span
+                  class="tag"
+                  [class.active]="b.state.value === 'operational'"
+                  [class.planned]="b.state.value === 'maintenance'"
+                  [class.cancelled]="b.state.value === 'out_of_service'"
+                >
                   {{ b.state.label }}
                 </span>
               </td>
@@ -89,10 +100,14 @@ import { BuildingFormDialog } from './building-form-dialog';
               <th mat-header-cell *matHeaderCellDef></th>
               <td mat-cell *matCellDef="let b" class="num">
                 @if (b.can.update) {
-                  <button mat-icon-button matTooltip="Modifier" (click)="openBuilding(b)"><mat-icon>edit</mat-icon></button>
+                  <button mat-icon-button matTooltip="Modifier" (click)="openBuilding(b)">
+                    <mat-icon>edit</mat-icon>
+                  </button>
                 }
                 @if (b.can.delete) {
-                  <button mat-icon-button matTooltip="Supprimer" (click)="removeBuilding(b)"><mat-icon>delete</mat-icon></button>
+                  <button mat-icon-button matTooltip="Supprimer" (click)="removeBuilding(b)">
+                    <mat-icon>delete</mat-icon>
+                  </button>
                 }
               </td>
             </ng-container>
@@ -107,7 +122,9 @@ import { BuildingFormDialog } from './building-form-dialog';
           <table mat-table [dataSource]="productions()" class="full">
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef>Production</th>
-              <td mat-cell *matCellDef="let p"><strong>{{ p.name }}</strong></td>
+              <td mat-cell *matCellDef="let p">
+                <strong>{{ p.name }}</strong>
+              </td>
             </ng-container>
             <ng-container matColumnDef="unit">
               <th mat-header-cell *matHeaderCellDef>Unité</th>
@@ -127,7 +144,11 @@ import { BuildingFormDialog } from './building-form-dialog';
         </div>
 
         @if (auth.isManager()) {
-          <form [formGroup]="productionForm" (ngSubmit)="addProduction()" class="filters add-production">
+          <form
+            [formGroup]="productionForm"
+            (ngSubmit)="addProduction()"
+            class="filters add-production"
+          >
             <mat-form-field>
               <mat-label>Nouvelle production</mat-label>
               <input matInput formControlName="name" placeholder="Cochette de renouvellement" />
@@ -157,12 +178,26 @@ export class BuildingsPage {
   private readonly notifier = inject(Notifier);
   protected readonly errorMessage = errorMessage;
 
-  protected readonly buildingsResource = httpResource<Paginated<Building>>(() => ({ url: '/api/buildings', params: { per_page: 100 } }));
+  protected readonly buildingsResource = httpResource<Paginated<Building>>(() => ({
+    url: '/api/buildings',
+    params: { per_page: 100 },
+  }));
   protected readonly buildings = computed(() => this.buildingsResource.value()?.data ?? []);
-  private readonly productionsResource = httpResource<{ data: Production[] }>(() => '/api/productions');
+  private readonly productionsResource = httpResource<{ data: Production[] }>(
+    () => '/api/productions',
+  );
   protected readonly productions = computed(() => this.productionsResource.value()?.data ?? []);
 
-  protected readonly buildingColumns = ['code', 'name', 'type', 'capacity', 'batches', 'state', 'commissioned_on', 'actions'];
+  protected readonly buildingColumns = [
+    'code',
+    'name',
+    'type',
+    'capacity',
+    'batches',
+    'state',
+    'commissioned_on',
+    'actions',
+  ];
   protected readonly productionColumns = ['name', 'unit', 'description', 'batches_count'];
 
   protected readonly productionForm = inject(FormBuilder).nonNullable.group({

@@ -43,10 +43,14 @@ describe('AuthService', () => {
     expect(auth.homeUrl()).toBe('/dashboard');
   });
 
-  it("ignore une session expirée restée dans le stockage local", () => {
+  it('ignore une session expirée restée dans le stockage local', () => {
     localStorage.setItem(
       'kisoa.session',
-      JSON.stringify({ token: '1|old', expiresAt: new Date(Date.now() - 1000).toISOString(), user }),
+      JSON.stringify({
+        token: '1|old',
+        expiresAt: new Date(Date.now() - 1000).toISOString(),
+        user,
+      }),
     );
 
     const auth = TestBed.inject(AuthService);
@@ -59,7 +63,11 @@ describe('AuthService', () => {
   it('vide la session à la déconnexion', () => {
     localStorage.setItem(
       'kisoa.session',
-      JSON.stringify({ token: '1|abc', expiresAt: new Date(Date.now() + 3_600_000).toISOString(), user }),
+      JSON.stringify({
+        token: '1|abc',
+        expiresAt: new Date(Date.now() + 3_600_000).toISOString(),
+        user,
+      }),
     );
     const auth = TestBed.inject(AuthService);
     const http = TestBed.inject(HttpTestingController);

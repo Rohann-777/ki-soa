@@ -42,7 +42,9 @@ export class InputDetailPage {
   private readonly dialog = inject(MatDialog);
   private readonly notifier = inject(Notifier);
 
-  protected readonly inputResource = httpResource<{ data: Input }>(() => `/api/inputs/${this.id()}`);
+  protected readonly inputResource = httpResource<{ data: Input }>(
+    () => `/api/inputs/${this.id()}`,
+  );
   protected readonly item = computed(() => this.inputResource.value()?.data);
 
   protected readonly page = signal(1);
@@ -56,7 +58,16 @@ export class InputDetailPage {
   protected readonly ledger = signal<LedgerReport | null>(null);
   protected readonly verifying = signal(false);
 
-  protected readonly columns = ['moved_at', 'type', 'quantity', 'balance', 'batch', 'reason', 'user', 'seal'];
+  protected readonly columns = [
+    'moved_at',
+    'type',
+    'quantity',
+    'balance',
+    'batch',
+    'reason',
+    'user',
+    'seal',
+  ];
 
   /** Vérification cryptographique du journal (GET /api/inputs/{id}/ledger). */
   protected verify(): void {
@@ -76,7 +87,9 @@ export class InputDetailPage {
       .afterClosed()
       .subscribe((movement?: StockMovement) => {
         if (movement) {
-          this.notifier.success(`${movement.type.label} enregistrée : stock ${Number(movement.stock_after).toLocaleString('fr-FR')}.`);
+          this.notifier.success(
+            `${movement.type.label} enregistrée : stock ${Number(movement.stock_after).toLocaleString('fr-FR')}.`,
+          );
           this.ledger.set(null);
           this.page.set(1);
           this.inputResource.reload();

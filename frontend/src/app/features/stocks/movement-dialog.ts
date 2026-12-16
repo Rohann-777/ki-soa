@@ -19,11 +19,21 @@ type MovementType = 'entry' | 'exit' | 'adjustment';
  */
 @Component({
   selector: 'app-movement-dialog',
-  imports: [DecimalPipe, ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    DecimalPipe,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   template: `
     <h2 mat-dialog-title>{{ input.name }}</h2>
     <mat-dialog-content>
-      <p class="muted">Stock actuel : {{ input.quantity_available | number: '1.0-3' }} {{ input.unit }}</p>
+      <p class="muted">
+        Stock actuel : {{ input.quantity_available | number: '1.0-3' }} {{ input.unit }}
+      </p>
       @if (formError()) {
         <p class="form-error" role="alert">{{ formError() }}</p>
       }
@@ -55,7 +65,9 @@ type MovementType = 'entry' | 'exit' | 'adjustment';
         }
 
         <mat-form-field class="full-width">
-          <mat-label>{{ type() === 'entry' ? 'Référence (bon de livraison…)' : 'Motif (obligatoire)' }}</mat-label>
+          <mat-label>{{
+            type() === 'entry' ? 'Référence (bon de livraison…)' : 'Motif (obligatoire)'
+          }}</mat-label>
           <input matInput formControlName="reason" />
           <mat-error>{{ errorMessage(form.controls.reason) }}</mat-error>
         </mat-form-field>
@@ -63,7 +75,9 @@ type MovementType = 'entry' | 'exit' | 'adjustment';
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="movement-form" [disabled]="saving()">Enregistrer</button>
+      <button mat-flat-button type="submit" form="movement-form" [disabled]="saving()">
+        Enregistrer
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -82,10 +96,15 @@ export class MovementDialog {
     reason: [''],
   });
 
-  protected readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: 'entry' as MovementType });
+  protected readonly type = toSignal(this.form.controls.type.valueChanges, {
+    initialValue: 'entry' as MovementType,
+  });
 
   protected readonly quantityLabel = computed(
-    () => ({ entry: 'Quantité reçue', exit: 'Quantité sortie', adjustment: 'Quantité comptée' })[this.type() ?? 'entry'],
+    () =>
+      ({ entry: 'Quantité reçue', exit: 'Quantité sortie', adjustment: 'Quantité comptée' })[
+        this.type() ?? 'entry'
+      ],
   );
 
   protected submit(): void {

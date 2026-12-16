@@ -14,9 +14,16 @@ import { applyServerErrors, errorMessage, nowForInput, toApiDateTime } from '../
 /** Saisie ou correction d'une activité technique. */
 @Component({
   selector: 'app-activity-form-dialog',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   template: `
-    <h2 mat-dialog-title>{{ activity ? 'Corriger l\\'activité' : 'Nouvelle activité' }}</h2>
+    <h2 mat-dialog-title>{{ activity ? "Corriger l'activité" : 'Nouvelle activité' }}</h2>
     <mat-dialog-content>
       @if (formError()) {
         <p class="form-error" role="alert">{{ formError() }}</p>
@@ -27,7 +34,9 @@ import { applyServerErrors, errorMessage, nowForInput, toApiDateTime } from '../
             <mat-label>Lot</mat-label>
             <mat-select formControlName="batch_id">
               @for (b of batches(); track b.id) {
-                <mat-option [value]="b.id">{{ b.code }} — {{ b.building.name }} ({{ b.status.label }})</mat-option>
+                <mat-option [value]="b.id"
+                  >{{ b.code }} — {{ b.building.name }} ({{ b.status.label }})</mat-option
+                >
               }
             </mat-select>
             <mat-error>{{ errorMessage(form.controls.batch_id) }}</mat-error>
@@ -74,7 +83,9 @@ import { applyServerErrors, errorMessage, nowForInput, toApiDateTime } from '../
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="activity-form" [disabled]="saving()">Enregistrer</button>
+      <button mat-flat-button type="submit" form="activity-form" [disabled]="saving()">
+        Enregistrer
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -93,7 +104,9 @@ export class ActivityFormDialog {
     this.activity ? undefined : { url: '/api/batches', params: { per_page: 100 } },
   );
   protected readonly batches = computed(() =>
-    (this.batchesResource.value()?.data ?? []).filter((b) => b.status.value === 'active' || b.status.value === 'planned'),
+    (this.batchesResource.value()?.data ?? []).filter(
+      (b) => b.status.value === 'active' || b.status.value === 'planned',
+    ),
   );
 
   private readonly staffResource = httpResource<{ data: StaffMember[] }>(() =>
@@ -104,7 +117,10 @@ export class ActivityFormDialog {
   protected readonly form = inject(FormBuilder).group({
     batch_id: [null as number | null, this.activity ? [] : [Validators.required]],
     type: [this.activity?.type.value ?? 'cleaning', Validators.required],
-    performed_at: [this.activity ? this.activity.performed_at.slice(0, 16) : nowForInput(), Validators.required],
+    performed_at: [
+      this.activity ? this.activity.performed_at.slice(0, 16) : nowForInput(),
+      Validators.required,
+    ],
     user_id: [this.activity?.user.id ?? this.auth.user()?.id ?? null],
     cost: [this.activity ? Number(this.activity.cost) : 0, Validators.min(0)],
     description: [this.activity?.description ?? '', Validators.maxLength(2000)],

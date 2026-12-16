@@ -1,10 +1,14 @@
 <header class="page-header">
   <div>
     <h1>Prévisions de rupture</h1>
-    <p class="subtitle">Quand vais-je manquer d'aliment, quand commander au plus tard, et combien ?</p>
+    <p class="subtitle">
+      Quand vais-je manquer d'aliment, quand commander au plus tard, et combien ?
+    </p>
   </div>
   @if (auth.isManager()) {
-    <button mat-stroked-button (click)="refresh()"><mat-icon>autorenew</mat-icon> Recalculer</button>
+    <button mat-stroked-button (click)="refresh()">
+      <mat-icon>autorenew</mat-icon> Recalculer
+    </button>
   }
 </header>
 
@@ -16,19 +20,36 @@
   @for (f of forecasts(); track f.input.id) {
     <mat-card appearance="outlined" class="forecast" [class]="f.status">
       <mat-card-header>
-        <mat-card-title><a [routerLink]="['/stocks', f.input.id]">{{ f.input.name }}</a></mat-card-title>
-        <mat-card-subtitle><span class="tag" [class]="f.status">{{ statusLabels[f.status] }}</span></mat-card-subtitle>
+        <mat-card-title
+          ><a [routerLink]="['/stocks', f.input.id]">{{ f.input.name }}</a></mat-card-title
+        >
+        <mat-card-subtitle
+          ><span class="tag" [class]="f.status">{{
+            statusLabels[f.status]
+          }}</span></mat-card-subtitle
+        >
       </mat-card-header>
       <mat-card-content>
         <div class="stock-line">
-          <span>Stock : <strong>{{ f.input.quantity_available | number: '1.0-1' }} {{ f.input.unit }}</strong></span>
-          <span class="muted">{{ f.avg_daily_consumption | number: '1.0-1' }} {{ f.input.unit }}/jour</span>
+          <span
+            >Stock :
+            <strong
+              >{{ f.input.quantity_available | number: '1.0-1' }} {{ f.input.unit }}</strong
+            ></span
+          >
+          <span class="muted"
+            >{{ f.avg_daily_consumption | number: '1.0-1' }} {{ f.input.unit }}/jour</span
+          >
         </div>
         <mat-progress-bar
           mode="determinate"
           [value]="gauge(f)"
           [class.warn]="f.status === 'order_now'"
-          [matTooltip]="'Stock exprimé en jours, comparé à deux fois le délai de réapprovisionnement (' + f.input.lead_time_days + ' j)'"
+          [matTooltip]="
+            'Stock exprimé en jours, comparé à deux fois le délai de réapprovisionnement (' +
+            f.input.lead_time_days +
+            ' j)'
+          "
         />
 
         @if (f.days_remaining !== null) {
@@ -52,7 +73,8 @@
         }
 
         <p class="method muted">
-          <mat-icon inline>calculate</mat-icon> {{ f.method.label }} · calculé le {{ f.computed_at | date: 'dd/MM HH:mm' }}
+          <mat-icon inline>calculate</mat-icon> {{ f.method.label }} · calculé le
+          {{ f.computed_at | date: 'dd/MM HH:mm' }}
         </p>
       </mat-card-content>
     </mat-card>
@@ -70,20 +92,24 @@
     </mat-expansion-panel-header>
     <ol class="method-list">
       <li>
-        <strong>Consommation journalière</strong> : moyenne des distributions réelles des 14 derniers jours dès 3 jours
-        d'historique ; sinon somme des rations en vigueur × effectif des lots en cours.
+        <strong>Consommation journalière</strong> : moyenne des distributions réelles des 14
+        derniers jours dès 3 jours d'historique ; sinon somme des rations en vigueur × effectif des
+        lots en cours.
       </li>
       <li><strong>Jours de stock</strong> = stock ÷ consommation journalière.</li>
       <li><strong>Rupture prévue</strong> = aujourd'hui + jours de stock.</li>
-      <li><strong>Commander au plus tard</strong> = date de rupture − délai de réapprovisionnement de l'aliment.</li>
       <li>
-        <strong>Quantité suggérée</strong> = consommation × (délai + couverture cible) − stock, arrondie au
-        conditionnement supérieur (sacs).
+        <strong>Commander au plus tard</strong> = date de rupture − délai de réapprovisionnement de
+        l'aliment.
+      </li>
+      <li>
+        <strong>Quantité suggérée</strong> = consommation × (délai + couverture cible) − stock,
+        arrondie au conditionnement supérieur (sacs).
       </li>
     </ol>
     <p class="muted">
-      Recalcul automatique en arrière-plan après chaque mouvement d'aliment (un seul calcul même pour plusieurs
-      distributions rapprochées) et chaque matin à 5 h.
+      Recalcul automatique en arrière-plan après chaque mouvement d'aliment (un seul calcul même
+      pour plusieurs distributions rapprochées) et chaque matin à 5 h.
     </p>
 
     @if (auth.isManager()) {
@@ -94,7 +120,13 @@
           <span matTextSuffix>jours</span>
           <mat-hint>Durée que chaque commande doit couvrir, en plus du délai.</mat-hint>
         </mat-form-field>
-        <button mat-flat-button (click)="saveCoverage()" [disabled]="coverage.pristine || savingCoverage()">Enregistrer</button>
+        <button
+          mat-flat-button
+          (click)="saveCoverage()"
+          [disabled]="coverage.pristine || savingCoverage()"
+        >
+          Enregistrer
+        </button>
       </div>
     }
   </mat-expansion-panel>

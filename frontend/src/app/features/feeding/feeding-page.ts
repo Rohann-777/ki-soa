@@ -16,7 +16,13 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { Batch, FeedDistribution, Input, Paginated, Ration } from '../../core/models';
 import { Notifier } from '../../core/notifier';
-import { applyServerErrors, cleanParams, errorMessage, nowForInput, toApiDateTime } from '../../shared/forms';
+import {
+  applyServerErrors,
+  cleanParams,
+  errorMessage,
+  nowForInput,
+  toApiDateTime,
+} from '../../shared/forms';
 
 /**
  * Module spécialisé "Alimentation" : distribution d'aliment aux lots.
@@ -71,7 +77,9 @@ export class FeedingPage {
     notes: [''],
   });
 
-  private readonly formValue = toSignal(this.form.valueChanges, { initialValue: this.form.getRawValue() });
+  private readonly formValue = toSignal(this.form.valueChanges, {
+    initialValue: this.form.getRawValue(),
+  });
   protected readonly saving = signal(false);
   protected readonly formError = signal<string | null>(null);
 
@@ -81,7 +89,9 @@ export class FeedingPage {
     return batchId ? `/api/batches/${batchId}/rations` : undefined;
   });
 
-  protected readonly selectedFeed = computed(() => this.feeds().find((f) => f.id === this.formValue().input_id));
+  protected readonly selectedFeed = computed(() =>
+    this.feeds().find((f) => f.id === this.formValue().input_id),
+  );
 
   protected readonly suggestedKg = computed(() => {
     const ration = (this.rationsResource.value()?.data ?? []).find(

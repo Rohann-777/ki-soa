@@ -23,7 +23,11 @@ export class BatchesApi {
   }
 
   /** Cycle de vie : démarrer, clôturer, annuler. */
-  transition(id: number, action: 'start' | 'complete' | 'cancel', data: Payload = {}): Observable<{ data: Batch }> {
+  transition(
+    id: number,
+    action: 'start' | 'complete' | 'cancel',
+    data: Payload = {},
+  ): Observable<{ data: Batch }> {
     return this.http.post<{ data: Batch }>(`/api/batches/${id}/${action}`, data);
   }
 

@@ -45,9 +45,21 @@ export class FinancePage {
   protected readonly summary = computed(() => this.summaryResource.value()?.data);
 
   /** Classement des campagnes terminées : "lesquelles ont les meilleurs résultats ?" */
-  private readonly rankingResource = httpResource<{ data: BatchPerformance[] }>(() => '/api/batches/performance');
+  private readonly rankingResource = httpResource<{ data: BatchPerformance[] }>(
+    () => '/api/batches/performance',
+  );
   protected readonly ranking = computed(() => this.rankingResource.value()?.data ?? []);
-  protected readonly rankingColumns = ['rank', 'code', 'duration', 'mortality', 'fcr', 'revenue', 'cost', 'margin', 'per_head'];
+  protected readonly rankingColumns = [
+    'rank',
+    'code',
+    'duration',
+    'mortality',
+    'fcr',
+    'revenue',
+    'cost',
+    'margin',
+    'per_head',
+  ];
 
   /** Part de chaque catégorie dans le total (barres horizontales). */
   protected share(total: string, part: string): number {

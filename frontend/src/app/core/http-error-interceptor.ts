@@ -17,7 +17,7 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
 
       switch (true) {
         case error.status === 0:
-          notifier.error('Serveur injoignable : vérifiez que l\'API Laravel est démarrée.');
+          notifier.error("Serveur injoignable : vérifiez que l'API Laravel est démarrée.");
           break;
         case error.status === 401:
           break; // géré par l'intercepteur d'authentification
@@ -26,13 +26,15 @@ export const httpErrorInterceptor: HttpInterceptorFn = (request, next) => {
           notifier.error(message ?? 'Opération refusée.');
           break;
         case error.status === 403:
-          notifier.error(message && message !== 'This action is unauthorized.' ? message : 'Accès refusé.');
+          notifier.error(
+            message && message !== 'This action is unauthorized.' ? message : 'Accès refusé.',
+          );
           break;
         case error.status === 404:
           notifier.error('Élément introuvable.');
           break;
         case error.status === 409:
-          notifier.error(message ?? 'Opération impossible dans l\'état actuel.');
+          notifier.error(message ?? "Opération impossible dans l'état actuel.");
           break;
         case error.status === 429:
           notifier.error('Trop de tentatives : patientez une minute.');

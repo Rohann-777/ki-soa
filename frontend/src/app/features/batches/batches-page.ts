@@ -51,7 +51,9 @@ export class BatchesPage {
   protected readonly status = signal<string>('active');
   protected readonly buildingId = signal<number | null>(null);
   protected readonly search = new FormControl('', { nonNullable: true });
-  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), { initialValue: '' });
+  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), {
+    initialValue: '',
+  });
   protected readonly page = signal(1);
 
   protected readonly resource = httpResource<Paginated<Batch>>(() => ({
@@ -72,7 +74,15 @@ export class BatchesPage {
   }));
   protected readonly buildings = computed(() => this.buildingsResource.value()?.data ?? []);
 
-  protected readonly columns = ['code', 'status', 'building', 'production', 'started_on', 'headcount', 'duration'];
+  protected readonly columns = [
+    'code',
+    'status',
+    'building',
+    'production',
+    'started_on',
+    'headcount',
+    'duration',
+  ];
 
   protected setFilter(apply: () => void): void {
     apply();

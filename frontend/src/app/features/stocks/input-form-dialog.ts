@@ -81,13 +81,17 @@ import { applyServerErrors, errorMessage } from '../../shared/forms';
             <mat-error>{{ errorMessage(form.controls.initial_quantity) }}</mat-error>
           </mat-form-field>
         } @else {
-          <mat-slide-toggle formControlName="is_active" class="full-width">Intrant actif</mat-slide-toggle>
+          <mat-slide-toggle formControlName="is_active" class="full-width"
+            >Intrant actif</mat-slide-toggle
+          >
         }
       </form>
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="input-form" [disabled]="saving()">Enregistrer</button>
+      <button mat-flat-button type="submit" form="input-form" [disabled]="saving()">
+        Enregistrer
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -105,7 +109,9 @@ export class InputFormDialog {
     unit: [this.input?.unit ?? 'kg', Validators.required],
     alert_threshold: [this.input ? Number(this.input.alert_threshold) : 0, Validators.min(0)],
     unit_price: [this.input ? Number(this.input.unit_price) : 0, Validators.min(0)],
-    package_size: [this.input?.package_size ? Number(this.input.package_size) : (null as number | null)],
+    package_size: [
+      this.input?.package_size ? Number(this.input.package_size) : (null as number | null),
+    ],
     lead_time_days: [this.input?.lead_time_days ?? 7, [Validators.min(0), Validators.max(180)]],
     initial_quantity: [null as number | null, Validators.min(0)],
     is_active: [this.input?.is_active ?? true],

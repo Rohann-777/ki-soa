@@ -52,7 +52,11 @@ export class AuthService {
       .post<LoginResponse>('/api/auth/login', { email, password, device_name: 'kisoa-web' })
       .pipe(
         tap((response) =>
-          this.store({ token: response.token, expiresAt: response.expires_at, user: response.user }),
+          this.store({
+            token: response.token,
+            expiresAt: response.expires_at,
+            user: response.user,
+          }),
         ),
         map((response) => response.user),
       );

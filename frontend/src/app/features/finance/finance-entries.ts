@@ -77,7 +77,8 @@ const ORIGINS: Record<string, string> = {
       </mat-form-field>
       <span class="spacer"></span>
       <button mat-flat-button (click)="open(null)">
-        <mat-icon>add</mat-icon> {{ kind() === 'expenses' ? 'Nouvelle dépense' : 'Nouvelle recette' }}
+        <mat-icon>add</mat-icon>
+        {{ kind() === 'expenses' ? 'Nouvelle dépense' : 'Nouvelle recette' }}
       </button>
     </div>
 
@@ -89,7 +90,9 @@ const ORIGINS: Record<string, string> = {
       <table mat-table [dataSource]="entries()" class="full">
         <ng-container matColumnDef="date">
           <th mat-header-cell *matHeaderCellDef>Date</th>
-          <td mat-cell *matCellDef="let e">{{ (e.spent_on ?? e.received_on) | date: 'dd/MM/yyyy' }}</td>
+          <td mat-cell *matCellDef="let e">
+            {{ e.spent_on ?? e.received_on | date: 'dd/MM/yyyy' }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="label">
           <th mat-header-cell *matHeaderCellDef>Libellé</th>
@@ -101,7 +104,9 @@ const ORIGINS: Record<string, string> = {
         </ng-container>
         <ng-container matColumnDef="origin">
           <th mat-header-cell *matHeaderCellDef>Origine</th>
-          <td mat-cell *matCellDef="let e"><span class="tag">{{ origins[e.origin] }}</span></td>
+          <td mat-cell *matCellDef="let e">
+            <span class="tag">{{ origins[e.origin] }}</span>
+          </td>
         </ng-container>
         <ng-container matColumnDef="batch">
           <th mat-header-cell *matHeaderCellDef>Lot</th>
@@ -109,29 +114,45 @@ const ORIGINS: Record<string, string> = {
         </ng-container>
         <ng-container matColumnDef="amount">
           <th mat-header-cell *matHeaderCellDef class="num">Montant</th>
-          <td mat-cell *matCellDef="let e" class="num"><strong>{{ e.amount | ariary }}</strong></td>
+          <td mat-cell *matCellDef="let e" class="num">
+            <strong>{{ e.amount | ariary }}</strong>
+          </td>
         </ng-container>
         <ng-container matColumnDef="actions">
           <th mat-header-cell *matHeaderCellDef></th>
           <td mat-cell *matCellDef="let e" class="num">
             @if (e.can.update) {
-              <button mat-icon-button matTooltip="Modifier" (click)="open(e)"><mat-icon>edit</mat-icon></button>
-              <button mat-icon-button matTooltip="Supprimer" (click)="remove(e)"><mat-icon>delete</mat-icon></button>
+              <button mat-icon-button matTooltip="Modifier" (click)="open(e)">
+                <mat-icon>edit</mat-icon>
+              </button>
+              <button mat-icon-button matTooltip="Supprimer" (click)="remove(e)">
+                <mat-icon>delete</mat-icon>
+              </button>
             } @else {
-              <mat-icon class="muted" matTooltip="Écriture générée : modifiez l'opération d'origine">lock</mat-icon>
+              <mat-icon class="muted" matTooltip="Écriture générée : modifiez l'opération d'origine"
+                >lock</mat-icon
+              >
             }
           </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="columns"></tr>
         <tr mat-row *matRowDef="let row; columns: columns"></tr>
         <tr class="mat-row" *matNoDataRow>
-          <td class="mat-cell muted" [attr.colspan]="columns.length">Aucune écriture sur cette période.</td>
+          <td class="mat-cell muted" [attr.colspan]="columns.length">
+            Aucune écriture sur cette période.
+          </td>
         </tr>
       </table>
     </div>
 
     @if (meta(); as m) {
-      <mat-paginator [length]="m.total" [pageSize]="m.per_page" [pageIndex]="m.current_page - 1" [hidePageSize]="true" (page)="onPage($event)" />
+      <mat-paginator
+        [length]="m.total"
+        [pageSize]="m.per_page"
+        [pageIndex]="m.current_page - 1"
+        [hidePageSize]="true"
+        (page)="onPage($event)"
+      />
     }
   `,
   styles: `
@@ -159,7 +180,9 @@ export class FinanceEntries {
   protected readonly category = signal('');
   protected readonly origin = signal('');
   protected readonly search = new FormControl('', { nonNullable: true });
-  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), { initialValue: '' });
+  private readonly searchTerm = toSignal(this.search.valueChanges.pipe(debounceTime(300)), {
+    initialValue: '',
+  });
   protected readonly page = signal(1);
 
   protected readonly resource = httpResource<Paginated<FinanceEntry>>(() => ({
@@ -181,7 +204,15 @@ export class FinanceEntries {
   protected readonly originOptions = computed(() =>
     this.kind() === 'expenses' ? ['manual', 'purchase', 'activity'] : ['manual', 'sale'],
   );
-  protected readonly columns = ['date', 'label', 'category', 'origin', 'batch', 'amount', 'actions'];
+  protected readonly columns = [
+    'date',
+    'label',
+    'category',
+    'origin',
+    'batch',
+    'amount',
+    'actions',
+  ];
 
   protected onPage(event: PageEvent): void {
     this.page.set(event.pageIndex + 1);
@@ -202,7 +233,7 @@ export class FinanceEntries {
 
   protected remove(entry: FinanceEntry): void {
     confirmAction(this.dialog, {
-      title: 'Supprimer l\'écriture',
+      title: "Supprimer l'écriture",
       message: `« ${entry.label} »`,
       confirm: 'Supprimer',
       danger: true,

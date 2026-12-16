@@ -1,7 +1,9 @@
 <header class="page-header">
   <div>
     <h1>Alimentation</h1>
-    <p class="subtitle">Distribution d'aliment aux lots — le stock ne peut jamais devenir négatif</p>
+    <p class="subtitle">
+      Distribution d'aliment aux lots — le stock ne peut jamais devenir négatif
+    </p>
   </div>
 </header>
 
@@ -23,7 +25,9 @@
         <mat-label>Lot</mat-label>
         <mat-select formControlName="batch_id">
           @for (b of batches(); track b.id) {
-            <mat-option [value]="b.id">{{ b.code }} — {{ b.building.name }} ({{ b.current_headcount }} têtes)</mat-option>
+            <mat-option [value]="b.id"
+              >{{ b.code }} — {{ b.building.name }} ({{ b.current_headcount }} têtes)</mat-option
+            >
           }
         </mat-select>
         <mat-error>{{ errorMessage(form.controls.batch_id) }}</mat-error>
@@ -42,7 +46,9 @@
           }
         </mat-select>
         @if (selectedFeed(); as feed) {
-          <mat-hint [class.negative]="feed.is_critical">Disponible : {{ feed.quantity_available | number: '1.0-3' }} kg</mat-hint>
+          <mat-hint [class.negative]="feed.is_critical"
+            >Disponible : {{ feed.quantity_available | number: '1.0-3' }} kg</mat-hint
+          >
         }
         <mat-error>{{ errorMessage(form.controls.input_id) }}</mat-error>
       </mat-form-field>
@@ -71,7 +77,8 @@
       <div class="form-actions">
         @if (suggestedKg() !== null) {
           <button mat-stroked-button type="button" (click)="useSuggestion()">
-            <mat-icon>auto_fix_high</mat-icon> Ration du jour : {{ suggestedKg() | number: '1.0-1' }} kg
+            <mat-icon>auto_fix_high</mat-icon> Ration du jour :
+            {{ suggestedKg() | number: '1.0-1' }} kg
           </button>
         }
         <button mat-flat-button type="submit" [disabled]="saving()">
@@ -90,7 +97,10 @@
     <div class="filters">
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>Lot</mat-label>
-        <mat-select [value]="filterBatch()" (valueChange)="setFilter(() => filterBatch.set($event))">
+        <mat-select
+          [value]="filterBatch()"
+          (valueChange)="setFilter(() => filterBatch.set($event))"
+        >
           <mat-option [value]="null">Tous</mat-option>
           @for (b of batches(); track b.id) {
             <mat-option [value]="b.id">{{ b.code }}</mat-option>
@@ -99,7 +109,10 @@
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>Aliment</mat-label>
-        <mat-select [value]="filterInput()" (valueChange)="setFilter(() => filterInput.set($event))">
+        <mat-select
+          [value]="filterInput()"
+          (valueChange)="setFilter(() => filterInput.set($event))"
+        >
           <mat-option [value]="null">Tous</mat-option>
           @for (f of feeds(); track f.id) {
             <mat-option [value]="f.id">{{ f.name }}</mat-option>
@@ -108,11 +121,21 @@
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>Du</mat-label>
-        <input matInput type="date" [value]="from()" (change)="setFilter(() => from.set($any($event.target).value))" />
+        <input
+          matInput
+          type="date"
+          [value]="from()"
+          (change)="setFilter(() => from.set($any($event.target).value))"
+        />
       </mat-form-field>
       <mat-form-field subscriptSizing="dynamic">
         <mat-label>Au</mat-label>
-        <input matInput type="date" [value]="to()" (change)="setFilter(() => to.set($any($event.target).value))" />
+        <input
+          matInput
+          type="date"
+          [value]="to()"
+          (change)="setFilter(() => to.set($any($event.target).value))"
+        />
       </mat-form-field>
     </div>
   </mat-card-content>
@@ -122,14 +145,24 @@
   }
 
   <div class="table-wrapper">
-    <table mat-table [dataSource]="distributions()" matSort matSortActive="distributed_at" matSortDirection="desc" (matSortChange)="onSort($event)" class="full">
+    <table
+      mat-table
+      [dataSource]="distributions()"
+      matSort
+      matSortActive="distributed_at"
+      matSortDirection="desc"
+      (matSortChange)="onSort($event)"
+      class="full"
+    >
       <ng-container matColumnDef="distributed_at">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
         <td mat-cell *matCellDef="let d">{{ d.distributed_at | date: 'dd/MM/yyyy HH:mm' }}</td>
       </ng-container>
       <ng-container matColumnDef="batch">
         <th mat-header-cell *matHeaderCellDef>Lot</th>
-        <td mat-cell *matCellDef="let d"><a [routerLink]="['/batches', d.batch.id]">{{ d.batch.code }}</a></td>
+        <td mat-cell *matCellDef="let d">
+          <a [routerLink]="['/batches', d.batch.id]">{{ d.batch.code }}</a>
+        </td>
       </ng-container>
       <ng-container matColumnDef="input">
         <th mat-header-cell *matHeaderCellDef>Aliment</th>
@@ -150,12 +183,20 @@
       <tr mat-header-row *matHeaderRowDef="columns"></tr>
       <tr mat-row *matRowDef="let row; columns: columns"></tr>
       <tr class="mat-row" *matNoDataRow>
-        <td class="mat-cell muted" [attr.colspan]="columns.length">Aucune distribution sur cette sélection.</td>
+        <td class="mat-cell muted" [attr.colspan]="columns.length">
+          Aucune distribution sur cette sélection.
+        </td>
       </tr>
     </table>
   </div>
 
   @if (meta(); as m) {
-    <mat-paginator [length]="m.total" [pageSize]="m.per_page" [pageIndex]="m.current_page - 1" [hidePageSize]="true" (page)="onPage($event)" />
+    <mat-paginator
+      [length]="m.total"
+      [pageSize]="m.per_page"
+      [pageIndex]="m.current_page - 1"
+      [hidePageSize]="true"
+      (page)="onPage($event)"
+    />
   }
 </mat-card>

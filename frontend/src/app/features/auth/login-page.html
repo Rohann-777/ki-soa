@@ -40,7 +40,9 @@
             matSuffix
             type="button"
             (click)="hidePassword.set(!hidePassword())"
-            [attr.aria-label]="hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'"
+            [attr.aria-label]="
+              hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'
+            "
           >
             <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
           </button>

@@ -46,7 +46,9 @@
           <div class="bar-line">
             <span>{{ c.label }}</span>
             <span class="num">{{ c.total | ariary }}</span>
-            <div class="bar"><div class="fill expense" [style.width.%]="share(s.expenses.total, c.total)"></div></div>
+            <div class="bar">
+              <div class="fill expense" [style.width.%]="share(s.expenses.total, c.total)"></div>
+            </div>
           </div>
         } @empty {
           <p class="muted">Aucune dépense sur la période.</p>
@@ -60,7 +62,9 @@
           <div class="bar-line">
             <span>{{ c.label }}</span>
             <span class="num">{{ c.total | ariary }}</span>
-            <div class="bar"><div class="fill revenue" [style.width.%]="share(s.revenues.total, c.total)"></div></div>
+            <div class="bar">
+              <div class="fill revenue" [style.width.%]="share(s.revenues.total, c.total)"></div>
+            </div>
           </div>
         } @empty {
           <p class="muted">Aucune recette sur la période.</p>
@@ -72,25 +76,40 @@
 
 <mat-tab-group animationDuration="0ms" class="tabs">
   <mat-tab label="Dépenses">
-    <app-finance-entries kind="expenses" [from]="from()" [to]="to()" (changed)="summaryResource.reload()" />
+    <app-finance-entries
+      kind="expenses"
+      [from]="from()"
+      [to]="to()"
+      (changed)="summaryResource.reload()"
+    />
   </mat-tab>
   <mat-tab label="Recettes">
-    <app-finance-entries kind="revenues" [from]="from()" [to]="to()" (changed)="summaryResource.reload()" />
+    <app-finance-entries
+      kind="revenues"
+      [from]="from()"
+      [to]="to()"
+      (changed)="summaryResource.reload()"
+    />
   </mat-tab>
   <mat-tab label="Classement des campagnes">
     <p class="muted intro">
-      Lots terminés, classés par marge par animal vendu. Coût = aliment consommé (prix scellé dans le journal)
-      + dépenses rattachées au lot.
+      Lots terminés, classés par marge par animal vendu. Coût = aliment consommé (prix scellé dans
+      le journal) + dépenses rattachées au lot.
     </p>
     <div class="table-wrapper">
       <table mat-table [dataSource]="ranking()" class="full">
         <ng-container matColumnDef="rank">
           <th mat-header-cell *matHeaderCellDef>#</th>
-          <td mat-cell *matCellDef="let r; let i = index"><strong>{{ i + 1 }}</strong></td>
+          <td mat-cell *matCellDef="let r; let i = index">
+            <strong>{{ i + 1 }}</strong>
+          </td>
         </ng-container>
         <ng-container matColumnDef="code">
           <th mat-header-cell *matHeaderCellDef>Lot</th>
-          <td mat-cell *matCellDef="let r"><a [routerLink]="['/batches', r.batch.id]">{{ r.batch.code }}</a><br /><span class="muted">{{ r.batch.building }}</span></td>
+          <td mat-cell *matCellDef="let r">
+            <a [routerLink]="['/batches', r.batch.id]">{{ r.batch.code }}</a
+            ><br /><span class="muted">{{ r.batch.building }}</span>
+          </td>
         </ng-container>
         <ng-container matColumnDef="duration">
           <th mat-header-cell *matHeaderCellDef class="num">Durée</th>
@@ -102,7 +121,9 @@
         </ng-container>
         <ng-container matColumnDef="fcr">
           <th mat-header-cell *matHeaderCellDef class="num">IC</th>
-          <td mat-cell *matCellDef="let r" class="num">{{ r.technical.feed_conversion_ratio ?? '—' }}</td>
+          <td mat-cell *matCellDef="let r" class="num">
+            {{ r.technical.feed_conversion_ratio ?? '—' }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="revenue">
           <th mat-header-cell *matHeaderCellDef class="num">Recettes</th>
@@ -114,11 +135,20 @@
         </ng-container>
         <ng-container matColumnDef="margin">
           <th mat-header-cell *matHeaderCellDef class="num">Marge</th>
-          <td mat-cell *matCellDef="let r" class="num" [class.negative]="isNegative(r.economics.margin)">{{ r.economics.margin | ariary }}</td>
+          <td
+            mat-cell
+            *matCellDef="let r"
+            class="num"
+            [class.negative]="isNegative(r.economics.margin)"
+          >
+            {{ r.economics.margin | ariary }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="per_head">
           <th mat-header-cell *matHeaderCellDef class="num">Marge / animal</th>
-          <td mat-cell *matCellDef="let r" class="num"><strong>{{ r.economics.margin_per_head_sold | ariary }}</strong></td>
+          <td mat-cell *matCellDef="let r" class="num">
+            <strong>{{ r.economics.margin_per_head_sold | ariary }}</strong>
+          </td>
         </ng-container>
         <tr mat-header-row *matHeaderRowDef="rankingColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: rankingColumns"></tr>

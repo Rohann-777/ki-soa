@@ -19,9 +19,19 @@ export interface FinanceEntryDialogData {
 /** Saisie manuelle d'une dépense (main-d'œuvre, énergie…) ou d'une recette (fumier…). */
 @Component({
   selector: 'app-finance-entry-dialog',
-  imports: [ReactiveFormsModule, MatButtonModule, MatDatepickerModule, MatDialogModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatDatepickerModule,
+    MatDialogModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+  ],
   template: `
-    <h2 mat-dialog-title>{{ data.entry ? 'Modifier' : 'Nouvelle' }} {{ isExpense ? 'dépense' : 'recette' }}</h2>
+    <h2 mat-dialog-title>
+      {{ data.entry ? 'Modifier' : 'Nouvelle' }} {{ isExpense ? 'dépense' : 'recette' }}
+    </h2>
     <mat-dialog-content>
       <form [formGroup]="form" class="dialog-form" id="finance-form" (ngSubmit)="submit()">
         <mat-form-field>
@@ -64,7 +74,9 @@ export interface FinanceEntryDialogData {
     </mat-dialog-content>
     <mat-dialog-actions align="end">
       <button mat-button mat-dialog-close>Annuler</button>
-      <button mat-flat-button type="submit" form="finance-form" [disabled]="saving()">Enregistrer</button>
+      <button mat-flat-button type="submit" form="finance-form" [disabled]="saving()">
+        Enregistrer
+      </button>
     </mat-dialog-actions>
   `,
 })
@@ -80,15 +92,24 @@ export class FinanceEntryDialog {
   protected readonly categories = computed(() =>
     this.options.list(this.isExpense ? 'expense_categories' : 'revenue_categories'),
   );
-  private readonly batchesResource = httpResource<Paginated<Batch>>(() => ({ url: '/api/batches', params: { per_page: 100 } }));
+  private readonly batchesResource = httpResource<Paginated<Batch>>(() => ({
+    url: '/api/batches',
+    params: { per_page: 100 },
+  }));
   protected readonly batches = computed(() => this.batchesResource.value()?.data ?? []);
 
   private readonly entry = this.data.entry;
   protected readonly form = inject(FormBuilder).group({
     category: [this.entry?.category.value ?? (null as string | null), Validators.required],
     label: [this.entry?.label ?? '', [Validators.required, Validators.maxLength(160)]],
-    amount: [this.entry ? Number(this.entry.amount) : (null as number | null), [Validators.required, Validators.min(1)]],
-    date: [new Date(this.entry?.spent_on ?? this.entry?.received_on ?? Date.now()) as Date | null, Validators.required],
+    amount: [
+      this.entry ? Number(this.entry.amount) : (null as number | null),
+      [Validators.required, Validators.min(1)],
+    ],
+    date: [
+      new Date(this.entry?.spent_on ?? this.entry?.received_on ?? Date.now()) as Date | null,
+      Validators.required,
+    ],
     batch_id: [this.entry?.batch?.id ?? (null as number | null)],
   });
 
