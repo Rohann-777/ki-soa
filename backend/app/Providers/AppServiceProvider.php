@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\Stock\LedgerSigner;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -15,7 +16,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Une seule instance, construite à la première utilisation :
+        // l'application démarre même sans clé, seules les opérations de stock échouent.
+        $this->app->singleton(LedgerSigner::class, fn () => LedgerSigner::fromKey(config('kisoa.ledger.key')));
     }
 
     /**
