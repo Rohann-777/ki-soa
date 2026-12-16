@@ -173,3 +173,11 @@ table.full {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
   font-size: 12px;
 }
+
+// Infobulle des sceaux : empreintes complètes sur plusieurs lignes.
+.hash-tooltip {
+  white-space: pre-line;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  --mat-tooltip-supporting-text-size: 11px;
+  max-width: none !important;
+}

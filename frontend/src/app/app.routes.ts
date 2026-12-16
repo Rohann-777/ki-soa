@@ -45,6 +45,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/feeding/feeding-page').then((m) => m.FeedingPage),
       },
       {
+        path: 'stocks',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Stocks — Ki'soa",
+        loadComponent: () => import('./features/stocks/stocks-page').then((m) => m.StocksPage),
+      },
+      {
+        path: 'stocks/:id',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Intrant — Ki'soa",
+        loadComponent: () => import('./features/stocks/input-detail-page').then((m) => m.InputDetailPage),
+      },
+      {
         path: 'admin',
         canActivate: [roleGuard('admin')],
         title: "Administration — Ki'soa",

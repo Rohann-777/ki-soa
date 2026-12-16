@@ -29,6 +29,7 @@ const NAV: NavItem[] = [
   { path: '/dashboard', icon: 'dashboard', label: 'Tableau de bord', roles: ['manager', 'technician'] },
   { path: '/batches', icon: 'pets', label: 'Lots', roles: ['manager', 'technician'] },
   { path: '/feeding', icon: 'restaurant', label: 'Alimentation', roles: ['manager', 'technician'] },
+  { path: '/stocks', icon: 'inventory_2', label: 'Stocks', roles: ['manager', 'technician'] },
   { path: '/admin', icon: 'admin_panel_settings', label: "Vue d'ensemble", roles: ['admin'] },
 ];
 

@@ -1,0 +1,138 @@
+<a mat-button routerLink="/stocks" class="back"><mat-icon>arrow_back</mat-icon> Stocks</a>
+
+@if (inputResource.isLoading() && !item()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (item(); as i) {
+  <header class="page-header">
+    <div>
+      <h1>
+        {{ i.name }}
+        @if (i.is_critical) {
+          <span class="tag critical">stock critique</span>
+        }
+      </h1>
+      <p class="subtitle">{{ i.category.label }} · délai de réapprovisionnement {{ i.lead_time_days }} j</p>
+    </div>
+    <div class="actions">
+      <button mat-stroked-button (click)="verify()" [disabled]="verifying()">
+        <mat-icon>verified_user</mat-icon> Vérifier l'intégrité
+      </button>
+      @if (i.can.record_movement) {
+        <button mat-flat-button (click)="recordMovement()"><mat-icon>swap_vert</mat-icon> Mouvement</button>
+      }
+      @if (i.can.update) {
+        <button mat-icon-button (click)="edit()" aria-label="Modifier la fiche"><mat-icon>edit</mat-icon></button>
+      }
+    </div>
+  </header>
+
+  <section class="facts">
+    <div><span class="label">Disponible</span><strong [class.negative]="i.is_critical">{{ i.quantity_available | number: '1.0-3' }} {{ i.unit }}</strong></div>
+    <div><span class="label">Seuil d'alerte</span>{{ i.alert_threshold | number: '1.0-3' }} {{ i.unit }}</div>
+    <div><span class="label">Dernier prix d'achat</span>{{ i.unit_price | ariary }} / {{ i.unit }}</div>
+    <div><span class="label">Valeur du stock</span>{{ i.stock_value | ariary }}</div>
+    @if (i.package_size) {
+      <div><span class="label">Conditionnement</span>{{ i.package_size | number: '1.0-3' }} {{ i.unit }}</div>
+    }
+  </section>
+
+  @if (verifying()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <!-- Résultat de la vérification cryptographique -->
+  @if (ledger(); as l) {
+    <mat-card appearance="outlined" class="ledger" [class.altered]="!l.intact">
+      <mat-card-content>
+        @if (l.intact) {
+          <p class="ledger-title"><mat-icon>verified</mat-icon> Journal intègre</p>
+          <p>
+            {{ l.movements_checked }} mouvement(s) vérifié(s) : chaque sceau HMAC-SHA256 est valide, la chaîne
+            est continue et le stock affiché correspond au journal.
+          </p>
+        } @else {
+          <p class="ledger-title"><mat-icon>gpp_bad</mat-icon> Altération détectée</p>
+          <p>Le journal a été modifié en dehors de l'application :</p>
+          <ul>
+            @for (p of l.problems; track $index) {
+              <li><strong>{{ p.movement_id ? 'Mouvement #' + p.movement_id : 'Solde' }}</strong> : {{ p.problem }}</li>
+            }
+          </ul>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <mat-card appearance="outlined">
+    <mat-card-header>
+      <mat-card-title>Journal des mouvements</mat-card-title>
+      <mat-card-subtitle>Immuable : une erreur se corrige par un inventaire, jamais par une modification</mat-card-subtitle>
+    </mat-card-header>
+
+    @if (movementsResource.isLoading()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="table-wrapper">
+      <table mat-table [dataSource]="movements()" class="full">
+        <ng-container matColumnDef="moved_at">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let m">{{ m.moved_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="type">
+          <th mat-header-cell *matHeaderCellDef>Opération</th>
+          <td mat-cell *matCellDef="let m"><span class="tag">{{ m.type.label }}</span></td>
+        </ng-container>
+        <ng-container matColumnDef="quantity">
+          <th mat-header-cell *matHeaderCellDef class="num">Variation</th>
+          <td mat-cell *matCellDef="let m" class="num" [class.negative]="isNegative(m.quantity)" [class.positive]="!isNegative(m.quantity)">
+            {{ isNegative(m.quantity) ? '' : '+' }}{{ m.quantity | number: '1.0-3' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="balance">
+          <th mat-header-cell *matHeaderCellDef class="num">Stock avant → après</th>
+          <td mat-cell *matCellDef="let m" class="num">{{ m.stock_before | number: '1.0-3' }} → <strong>{{ m.stock_after | number: '1.0-3' }}</strong></td>
+        </ng-container>
+        <ng-container matColumnDef="batch">
+          <th mat-header-cell *matHeaderCellDef>Lot</th>
+          <td mat-cell *matCellDef="let m">
+            @if (m.batch) {
+              <a [routerLink]="['/batches', m.batch.id]">{{ m.batch.code }}</a>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="reason">
+          <th mat-header-cell *matHeaderCellDef>Motif</th>
+          <td mat-cell *matCellDef="let m" class="reason">{{ m.reason }}</td>
+        </ng-container>
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>Par</th>
+          <td mat-cell *matCellDef="let m">{{ m.user.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="seal">
+          <th mat-header-cell *matHeaderCellDef>Sceau</th>
+          <td mat-cell *matCellDef="let m">
+            <span
+              class="hash"
+              [matTooltip]="'précédent : ' + m.seal.previous_hash + '\nsceau : ' + m.seal.hash"
+              matTooltipClass="hash-tooltip"
+            >
+              {{ m.seal.previous_hash | slice: 0 : 6 }}… → {{ m.seal.hash | slice: 0 : 10 }}…
+            </span>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+        <tr class="mat-row" *matNoDataRow>
+          <td class="mat-cell muted" [attr.colspan]="columns.length">Aucun mouvement.</td>
+        </tr>
+      </table>
+    </div>
+
+    @if (meta(); as m) {
+      <mat-paginator [length]="m.total" [pageSize]="m.per_page" [pageIndex]="m.current_page - 1" [hidePageSize]="true" (page)="onPage($event)" />
+    }
+  </mat-card>
+}

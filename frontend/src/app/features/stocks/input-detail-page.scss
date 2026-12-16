@@ -1,0 +1,62 @@
+.back {
+  margin-bottom: 8px;
+}
+
+h1 .tag {
+  vertical-align: middle;
+  margin-left: 8px;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 32px;
+  margin-bottom: 16px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .label {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-label-medium);
+  }
+}
+
+.ledger {
+  margin-bottom: 16px;
+  background: var(--mat-sys-primary-container);
+  color: var(--mat-sys-on-primary-container);
+
+  &.altered {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+
+  p {
+    margin: 0 0 8px;
+  }
+}
+
+.ledger-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: var(--mat-sys-title-medium);
+}
+
+.reason {
+  max-width: 320px;
+}
+
+mat-card-header {
+  margin-bottom: 8px;
+}
