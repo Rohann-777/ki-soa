@@ -27,6 +27,7 @@ class ActivityController extends Controller
         'cost' => ['cost', 'asc'],
         '-cost' => ['cost', 'desc'],
         'type' => ['type', 'asc'],
+        '-type' => ['type', 'desc'],
     ];
 
     public function __construct(private readonly ActivityService $activities) {}

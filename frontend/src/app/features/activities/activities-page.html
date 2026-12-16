@@ -1,0 +1,129 @@
+<header class="page-header">
+  <div>
+    <h1>Activités techniques</h1>
+    <p class="subtitle">Nettoyages, vaccinations, pesées, traitements… réalisés sur les lots</p>
+  </div>
+  <button mat-flat-button (click)="open(null)"><mat-icon>add</mat-icon> Nouvelle activité</button>
+</header>
+
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <div class="filters">
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Rechercher</mat-label>
+        <input matInput [formControl]="search" (input)="page.set(1)" placeholder="description, code du lot" />
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Lot (campagne)</mat-label>
+        <mat-select [value]="batchId()" (valueChange)="setFilter(() => batchId.set($event))">
+          <mat-option [value]="null">Tous</mat-option>
+          @for (b of batches(); track b.id) {
+            <mat-option [value]="b.id">{{ b.code }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Bâtiment</mat-label>
+        <mat-select [value]="buildingId()" (valueChange)="setFilter(() => buildingId.set($event))">
+          <mat-option [value]="null">Tous</mat-option>
+          @for (b of buildings(); track b.id) {
+            <mat-option [value]="b.id">{{ b.code }} — {{ b.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Type</mat-label>
+        <mat-select [value]="type()" (valueChange)="setFilter(() => type.set($event))">
+          <mat-option value="">Tous</mat-option>
+          @for (t of options.list('activity_types'); track t.value) {
+            <mat-option [value]="t.value">{{ t.label }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Réalisée par</mat-label>
+        <mat-select [value]="userId()" (valueChange)="setFilter(() => userId.set($event))">
+          <mat-option [value]="null">Tout le monde</mat-option>
+          @for (s of staff(); track s.id) {
+            <mat-option [value]="s.id">{{ s.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Du</mat-label>
+        <input matInput type="date" [value]="from()" (change)="setFilter(() => from.set($any($event.target).value))" />
+      </mat-form-field>
+      <mat-form-field subscriptSizing="dynamic">
+        <mat-label>Au</mat-label>
+        <input matInput type="date" [value]="to()" (change)="setFilter(() => to.set($any($event.target).value))" />
+      </mat-form-field>
+      @if (hasFilters()) {
+        <button mat-button (click)="resetFilters()"><mat-icon>filter_alt_off</mat-icon> Réinitialiser</button>
+      }
+    </div>
+  </mat-card-content>
+
+  @if (resource.isLoading()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+
+  <div class="table-wrapper">
+    <table mat-table [dataSource]="activities()" matSort matSortActive="performed_at" matSortDirection="desc" (matSortChange)="onSort($event)" class="full">
+      <ng-container matColumnDef="performed_at">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+        <td mat-cell *matCellDef="let a">{{ a.performed_at | date: 'dd/MM/yyyy HH:mm' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="type">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Type</th>
+        <td mat-cell *matCellDef="let a"><span class="tag">{{ a.type.label }}</span></td>
+      </ng-container>
+      <ng-container matColumnDef="batch">
+        <th mat-header-cell *matHeaderCellDef>Lot</th>
+        <td mat-cell *matCellDef="let a"><a [routerLink]="['/batches', a.batch.id]">{{ a.batch.code }}</a></td>
+      </ng-container>
+      <ng-container matColumnDef="building">
+        <th mat-header-cell *matHeaderCellDef>Bâtiment</th>
+        <td mat-cell *matCellDef="let a">{{ a.batch.building?.code }}</td>
+      </ng-container>
+      <ng-container matColumnDef="description">
+        <th mat-header-cell *matHeaderCellDef>Description</th>
+        <td mat-cell *matCellDef="let a" class="muted">{{ a.description }}</td>
+      </ng-container>
+      <ng-container matColumnDef="user">
+        <th mat-header-cell *matHeaderCellDef>Par</th>
+        <td mat-cell *matCellDef="let a">{{ a.user.name }}</td>
+      </ng-container>
+      <ng-container matColumnDef="cost">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header class="num">Coût</th>
+        <td mat-cell *matCellDef="let a" class="num">{{ +a.cost > 0 ? (a.cost | ariary) : '—' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef></th>
+        <td mat-cell *matCellDef="let a" class="num">
+          @if (a.can.update) {
+            <button mat-icon-button matTooltip="Corriger" (click)="open(a)"><mat-icon>edit</mat-icon></button>
+          }
+          @if (a.can.delete) {
+            <button mat-icon-button matTooltip="Supprimer" (click)="remove(a)"><mat-icon>delete</mat-icon></button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell muted" [attr.colspan]="columns.length">Aucune activité sur cette sélection.</td>
+      </tr>
+    </table>
+  </div>
+
+  @if (meta(); as m) {
+    <mat-paginator
+      [length]="m.total"
+      [pageSize]="m.per_page"
+      [pageIndex]="m.current_page - 1"
+      [pageSizeOptions]="[15, 30, 50, 100]"
+      (page)="onPage($event)"
+    />
+  }
+</mat-card>

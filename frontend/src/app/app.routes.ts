@@ -63,6 +63,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/forecasts/forecasts-page').then((m) => m.ForecastsPage),
       },
       {
+        path: 'activities',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Activités — Ki'soa",
+        loadComponent: () => import('./features/activities/activities-page').then((m) => m.ActivitiesPage),
+      },
+      {
         path: 'admin',
         canActivate: [roleGuard('admin')],
         title: "Administration — Ki'soa",
