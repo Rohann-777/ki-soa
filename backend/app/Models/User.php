@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -73,6 +74,21 @@ class User extends Authenticatable
     public function isTechnician(): bool
     {
         return $this->role === UserRole::Technician;
+    }
+
+    /**
+     * L'utilisateur appartient-il à la même exploitation que cette donnée ?
+     * Utilisé par les Policies (contrôle objet par objet).
+     */
+    public function sharesFarmWith(Model $model): bool
+    {
+        return $this->farm_id !== null && (int) $this->farm_id === (int) $model->farm_id;
+    }
+
+    /** Responsable ou technicien : personnel d'une exploitation. */
+    public function isFarmStaff(): bool
+    {
+        return $this->isManager() || $this->isTechnician();
     }
 
     /**
