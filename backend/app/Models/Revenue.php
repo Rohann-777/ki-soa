@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\RevenueCategory;
 use App\Models\Concerns\BelongsToFarm;
+use App\Models\Concerns\InvalidatesFarmStats;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -12,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['batch_id', 'category', 'label', 'amount', 'received_on'])]
 class Revenue extends Model
 {
-    use BelongsToFarm, HasFactory;
+    use BelongsToFarm, HasFactory, InvalidatesFarmStats;
 
     protected function casts(): array
     {

@@ -6,6 +6,7 @@ use App\Enums\BatchStatus;
 use App\Http\Controllers\Controller;
 use App\Models\Batch;
 use App\Services\Batches\BatchPerformanceService;
+use App\Support\FarmStatsCache;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -17,7 +18,10 @@ use Illuminate\Validation\Rule;
  */
 class BatchPerformanceController extends Controller
 {
-    public function __construct(private readonly BatchPerformanceService $performance) {}
+    public function __construct(
+        private readonly BatchPerformanceService $performance,
+        private readonly FarmStatsCache $cache,
+    ) {}
 
     /** GET /api/batches/performance?status=completed&limit=10 : classement */
     public function index(Request $request): JsonResponse
@@ -29,9 +33,13 @@ class BatchPerformanceController extends Controller
             'limit' => ['nullable', 'integer', 'min:1', 'max:50'],
         ]);
 
-        $ranking = $this->performance->ranking(
-            BatchStatus::from($data['status'] ?? BatchStatus::Completed->value),
-            (int) ($data['limit'] ?? 10),
+        $status = BatchStatus::from($data['status'] ?? BatchStatus::Completed->value);
+        $limit = (int) ($data['limit'] ?? 10);
+
+        $ranking = $this->cache->remember(
+            $request->user()->farm_id,
+            "performance:ranking:{$status->value}:{$limit}",
+            fn () => $this->performance->ranking($status, $limit)->all(),
         );
 
         return response()->json(['data' => $ranking]);
@@ -42,6 +50,12 @@ class BatchPerformanceController extends Controller
     {
         Gate::authorize('view-finances');
 
-        return response()->json(['data' => $this->performance->forBatch($batch)]);
+        $results = $this->cache->remember(
+            $batch->farm_id,
+            "performance:batch:{$batch->id}",
+            fn () => $this->performance->forBatch($batch),
+        );
+
+        return response()->json(['data' => $results]);
     }
 }

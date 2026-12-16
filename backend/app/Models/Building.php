@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\BuildingState;
 use App\Enums\BuildingType;
 use App\Models\Concerns\BelongsToFarm;
+use App\Models\Concerns\InvalidatesFarmStats;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['code', 'name', 'type', 'capacity', 'location', 'state', 'commissioned_on'])]
 class Building extends Model
 {
-    use BelongsToFarm, HasFactory;
+    use BelongsToFarm, HasFactory, InvalidatesFarmStats;
 
     protected function casts(): array
     {

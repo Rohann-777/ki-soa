@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\BatchOutputType;
 use App\Models\Concerns\BelongsToFarm;
+use App\Models\Concerns\InvalidatesFarmStats;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -16,7 +17,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 #[Fillable(['batch_id', 'type', 'head_count', 'total_weight_kg', 'occurred_on', 'notes'])]
 class BatchOutput extends Model
 {
-    use BelongsToFarm, HasFactory;
+    use BelongsToFarm, HasFactory, InvalidatesFarmStats;
 
     protected function casts(): array
     {

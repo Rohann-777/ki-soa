@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\StockMovementType;
 use App\Models\Concerns\BelongsToFarm;
+use App\Models\Concerns\InvalidatesFarmStats;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ use LogicException;
  */
 class StockMovement extends Model
 {
-    use BelongsToFarm, HasFactory;
+    use BelongsToFarm, HasFactory, InvalidatesFarmStats;
 
     /** Valeur de previous_hash pour le premier mouvement d'un intrant. */
     public const GENESIS_HASH = '0000000000000000000000000000000000000000000000000000000000000000';

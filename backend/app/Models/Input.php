@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\InputCategory;
 use App\Models\Concerns\BelongsToFarm;
+use App\Models\Concerns\InvalidatesFarmStats;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 ])]
 class Input extends Model
 {
-    use BelongsToFarm, HasFactory;
+    use BelongsToFarm, HasFactory, InvalidatesFarmStats;
 
     protected function casts(): array
     {

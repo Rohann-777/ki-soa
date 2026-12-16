@@ -1,0 +1,54 @@
+<?php
+
+namespace App\Support;
+
+use Closure;
+use Illuminate\Contracts\Cache\Repository;
+
+/**
+ * Cache des statistiques d'une exploitation (tableau de bord, finances,
+ * résultats des campagnes).
+ *
+ * Stratégie d'invalidation par version :
+ *   clé = farm:{id}:stats:v{version}:{nom}
+ * Toute écriture qui modifie les statistiques incrémente la version de
+ * l'exploitation : toutes les anciennes clés deviennent introuvables d'un coup
+ * et expirent d'elles-mêmes (TTL). Aucune liste de clés à maintenir, et cela
+ * fonctionne avec tous les drivers de cache (database, file, redis…).
+ *
+ * Le TTL (10 min) est un filet de sécurité : même si une invalidation était
+ * oubliée, une donnée périmée ne survivrait pas plus de 10 minutes.
+ */
+final class FarmStatsCache
+{
+    public const TTL_SECONDS = 600;
+
+    public function __construct(private readonly Repository $cache) {}
+
+    public function remember(int $farmId, string $name, Closure $compute): mixed
+    {
+        return $this->cache->remember(
+            "farm:{$farmId}:stats:v{$this->version($farmId)}:{$name}",
+            self::TTL_SECONDS,
+            $compute,
+        );
+    }
+
+    public function invalidate(int $farmId): void
+    {
+        $key = $this->versionKey($farmId);
+
+        $this->cache->add($key, 1);       // crée la version si elle n'existe pas encore
+        $this->cache->increment($key);    // incrément atomique
+    }
+
+    public function version(int $farmId): int
+    {
+        return (int) $this->cache->get($this->versionKey($farmId), 1);
+    }
+
+    private function versionKey(int $farmId): string
+    {
+        return "farm:{$farmId}:stats:version";
+    }
+}
