@@ -48,6 +48,13 @@ class ConcurrencyDemo extends Command
             return $this->runWorker($this->option('worker'));
         }
 
+        // Elle crée puis supprime des données en SQL direct : jamais en production.
+        if ($this->laravel->isProduction()) {
+            $this->error('Démonstration refusée en production.');
+
+            return self::FAILURE;
+        }
+
         if (DB::getDriverName() === 'sqlite') {
             $this->error('Cette démonstration nécessite MySQL : SQLite ne gère pas SELECT … FOR UPDATE.');
 

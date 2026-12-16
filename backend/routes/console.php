@@ -17,3 +17,6 @@ Schedule::job(new VerifyStockLedgers)->dailyAt('02:00')->name('controle-journal-
 
 // Module personnel : le temps qui passe rapproche la rupture, même sans mouvement.
 Schedule::job(new RecomputeAllForecasts)->dailyAt('05:00')->name('recalcul-previsions');
+
+// Sécurité : suppression des jetons d'API expirés depuis plus de 24 h.
+Schedule::command('sanctum:prune-expired --hours=24')->dailyAt('03:00')->name('purge-jetons-expires');

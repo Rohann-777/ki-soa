@@ -119,6 +119,16 @@ Mot de passe commun : **`Kisoa2026!`**
 Les adresses utilisent le domaine réservé `.test` : aucune alerte ne peut partir
 vers une vraie boîte aux lettres.
 
+## Mise en production : liste de contrôle
+
+- [ ] `APP_ENV=production` et `APP_DEBUG=false` (sinon les erreurs exposent la pile d'appels)
+- [ ] `FRONTEND_URL` = l'adresse publique de l'interface (seule origine autorisée par CORS)
+- [ ] HTTPS obligatoire (les jetons circulent dans l'en-tête `Authorization`)
+- [ ] `APP_KEY` et `LEDGER_KEY` générées une fois, **sauvegardées hors du serveur**
+- [ ] Worker de file supervisé (`php artisan queue:work`, par exemple avec Supervisor)
+- [ ] Entrée cron du planificateur (contrôle du journal, prévisions, purge des jetons expirés)
+- [ ] **Jamais** `--seed` : le jeu de démonstration refuse de toute façon de s'exécuter en production
+
 ## Documentation
 
 - [Modèle de données (MCD)](docs/MCD.md)

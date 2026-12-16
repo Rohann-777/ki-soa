@@ -18,6 +18,13 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        // Comptes au mot de passe public : jamais en production.
+        if (app()->isProduction()) {
+            $this->command?->error('Jeu de démonstration refusé en production (mots de passe publics).');
+
+            return;
+        }
+
         // Pendant le remplissage (import en masse) :
         //  - jobs exécutés immédiatement (alertes enregistrées en base) ;
         //  - aucun e-mail produit ;

@@ -21,6 +21,14 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
             'role' => EnsureUserHasRole::class,
         ]);
+
+        // Une API ne redirige pas un invité vers une page de connexion : sans
+        // jeton, elle répond 401 en JSON (sinon Laravel cherchait une route
+        // "login" inexistante et renvoyait une erreur 500).
+        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('api/*') ? null : '/');
+
+        // Limite de débit sur toute l'API (limiteur "api", AppServiceProvider).
+        $middleware->throttleApi();
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

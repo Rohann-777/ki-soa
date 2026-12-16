@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ValidatesPeriodFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\RevenueRequest;
 use App\Http\Resources\RevenueResource;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Gate;
 
 class RevenueController extends Controller
 {
+    use ValidatesPeriodFilters;
+
     private const SORTS = [
         'received_on' => ['received_on', 'asc'],
         '-received_on' => ['received_on', 'desc'],
@@ -25,6 +28,7 @@ class RevenueController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Revenue::class);
+        $this->validatePeriod($request);
 
         [$column, $direction] = self::SORTS[$request->query('sort')] ?? self::SORTS['-received_on'];
 

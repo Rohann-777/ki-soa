@@ -28,10 +28,22 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // Anti force brute : 5 tentatives de connexion par minute
-        // pour un même couple email + adresse IP.
+        // Anti force brute, deux limites cumulées :
+        //  - 5 tentatives par minute pour un même compte depuis une même IP ;
+        //  - 20 tentatives par minute depuis une même IP, tous comptes confondus
+        //    (sinon on pourrait essayer un mot de passe courant sur des
+        //    centaines de comptes : "password spraying").
         RateLimiter::for('login', function (Request $request) {
-            return Limit::perMinute(5)->by(Str::lower((string) $request->input('email')).'|'.$request->ip());
+            return [
+                Limit::perMinute(5)->by('account:'.Str::lower((string) $request->input('email')).'|'.$request->ip()),
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+            ];
+        });
+
+        // Limite générale de l'API : 120 requêtes par minute par utilisateur
+        // (ou par IP pour un invité) contre les abus et les boucles.
+        RateLimiter::for('api', function (Request $request) {
+            return Limit::perMinute(120)->by($request->user()?->id ?: $request->ip());
         });
 
         // Gate : autorisation qui ne porte pas sur un modèle précis.

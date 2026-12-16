@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ValidatesPeriodFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Feeding\StoreFeedDistributionRequest;
 use App\Http\Resources\FeedDistributionResource;
@@ -16,6 +17,8 @@ use Illuminate\Support\Facades\Gate;
 
 class FeedDistributionController extends Controller
 {
+    use ValidatesPeriodFilters;
+
     /** Tris autorisés (liste blanche : jamais de nom de colonne venant du client). */
     private const SORTS = [
         'distributed_at' => ['distributed_at', 'asc'],
@@ -32,6 +35,7 @@ class FeedDistributionController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', FeedDistribution::class);
+        $this->validatePeriod($request);
 
         [$column, $direction] = self::SORTS[$request->query('sort')] ?? self::SORTS['-distributed_at'];
 

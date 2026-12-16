@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ValidatesPeriodFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Activity\ActivityRequest;
 use App\Http\Resources\ActivityResource;
@@ -20,6 +21,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class ActivityController extends Controller
 {
+    use ValidatesPeriodFilters;
+
     /** Tris autorisés : liste blanche, jamais un nom de colonne libre. */
     private const SORTS = [
         'performed_at' => ['performed_at', 'asc'],
@@ -46,6 +49,7 @@ class ActivityController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Activity::class);
+        $this->validatePeriod($request);
 
         [$column, $direction] = self::SORTS[$request->query('sort')] ?? self::SORTS['-performed_at'];
 

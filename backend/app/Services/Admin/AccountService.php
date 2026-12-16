@@ -7,6 +7,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Laravel\Sanctum\PersonalAccessToken;
 
 /**
  * Gestion des comptes par l'administrateur de la plateforme.
@@ -47,6 +48,19 @@ final class AccountService
 
         return DB::transaction(function () use ($user, $data, $admin) {
             $user->fill(array_intersect_key($data, array_flip(['name', 'email', 'phone', 'password'])));
+
+            if (filled($data['password'] ?? null)) {
+                // Nouveau mot de passe = nouvelles sessions : les jetons émis
+                // avec l'ancien sont révoqués (sauf celui de l'administrateur
+                // qui change son propre mot de passe, pour ne pas le déconnecter).
+                $current = $admin->currentAccessToken();
+                $keep = $user->is($admin) && $current instanceof PersonalAccessToken ? $current->getKey() : null;
+                $user->tokens()->when($keep, fn ($q) => $q->whereKeyNot($keep))->delete();
+
+                Log::channel('security')->warning('Mot de passe modifié par l\'administrateur', [
+                    'by' => $admin->id, 'user_id' => $user->id,
+                ]);
+            }
 
             if (isset($data['role']) && $data['role'] !== $user->role->value) {
                 Log::channel('security')->warning('Rôle modifié', [

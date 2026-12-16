@@ -16,6 +16,12 @@ use Illuminate\Validation\ValidationException;
 class AuthController extends Controller
 {
     /**
+     * Empreinte bcrypt factice (coût 12, comme les vraies) : comparée quand
+     * l'e-mail est inconnu, pour que la réponse prenne le même temps.
+     */
+    private const DUMMY_HASH = '$2y$12$YkAhIWpuVesyzCTQjScBi.4E1QO3ZeEuIeq7DVMlAOrrJXXeTvofG';
+
+    /**
      * POST /api/auth/login
      * Vérifie les identifiants et délivre un jeton Sanctum.
      */
@@ -24,7 +30,11 @@ class AuthController extends Controller
         $credentials = $request->validated();
         $user = User::where('email', $credentials['email'])->first();
 
-        if (! $user || ! Hash::check($credentials['password'], $user->password)) {
+        // Le mot de passe est toujours vérifié, même pour un e-mail inconnu :
+        // sans cela, une réponse plus rapide révélerait que le compte n'existe pas.
+        $passwordMatches = Hash::check($credentials['password'], $user?->password ?? self::DUMMY_HASH);
+
+        if (! $user || ! $passwordMatches) {
             Log::channel('security')->notice('Échec de connexion', [
                 'email' => $credentials['email'],
                 'ip' => $request->ip(),

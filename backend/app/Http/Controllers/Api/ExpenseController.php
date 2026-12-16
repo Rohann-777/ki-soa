@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api;
 
+use App\Http\Controllers\Concerns\ValidatesPeriodFilters;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Finance\ExpenseRequest;
 use App\Http\Resources\ExpenseResource;
@@ -14,6 +15,8 @@ use Illuminate\Support\Facades\Gate;
 
 class ExpenseController extends Controller
 {
+    use ValidatesPeriodFilters;
+
     private const SORTS = [
         'spent_on' => ['spent_on', 'asc'],
         '-spent_on' => ['spent_on', 'desc'],
@@ -25,6 +28,7 @@ class ExpenseController extends Controller
     public function index(Request $request): AnonymousResourceCollection
     {
         Gate::authorize('viewAny', Expense::class);
+        $this->validatePeriod($request);
 
         [$column, $direction] = self::SORTS[$request->query('sort')] ?? self::SORTS['-spent_on'];
 
