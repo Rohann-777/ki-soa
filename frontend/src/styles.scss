@@ -77,3 +77,99 @@ body {
   --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error);
   --mat-snack-bar-button-color: var(--mat-sys-on-error);
 }
+
+// Étiquettes de statut (lots, prévisions, origines…).
+.tag {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 8px;
+  font: var(--mat-sys-label-medium);
+  white-space: nowrap;
+  background: var(--mat-sys-surface-container-high);
+  color: var(--mat-sys-on-surface-variant);
+
+  &.planned,
+  &.order_soon {
+    background: var(--mat-sys-tertiary-container);
+    color: var(--mat-sys-on-tertiary-container);
+  }
+
+  &.active,
+  &.ok,
+  &.intact {
+    background: var(--mat-sys-primary-container);
+    color: var(--mat-sys-on-primary-container);
+  }
+
+  &.cancelled,
+  &.order_now,
+  &.critical,
+  &.altered {
+    background: var(--mat-sys-error-container);
+    color: var(--mat-sys-on-error-container);
+  }
+}
+
+// Barre de filtres au-dessus d'une liste.
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+
+  mat-form-field {
+    width: 220px;
+  }
+}
+
+// Tableaux : défilement horizontal sur petit écran.
+.table-wrapper {
+  overflow-x: auto;
+}
+
+table.full {
+  width: 100%;
+}
+
+.num {
+  text-align: right !important;
+  white-space: nowrap;
+}
+
+.muted {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.positive {
+  color: var(--mat-sys-primary);
+}
+
+.negative {
+  color: var(--mat-sys-error);
+}
+
+// Formulaires dans les boîtes de dialogue.
+.dialog-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 16px;
+  min-width: min(560px, 80vw);
+
+  .full-width {
+    grid-column: 1 / -1;
+  }
+
+  @media (max-width: 599px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-error {
+  color: var(--mat-sys-error);
+  margin: 0 0 12px;
+}
+
+.hash {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 12px;
+}

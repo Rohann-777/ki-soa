@@ -27,6 +27,18 @@ export const routes: Routes = [
         loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
       },
       {
+        path: 'batches',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Lots — Ki'soa",
+        loadComponent: () => import('./features/batches/batches-page').then((m) => m.BatchesPage),
+      },
+      {
+        path: 'batches/:id',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Lot — Ki'soa",
+        loadComponent: () => import('./features/batches/batch-detail-page').then((m) => m.BatchDetailPage),
+      },
+      {
         path: 'admin',
         canActivate: [roleGuard('admin')],
         title: "Administration — Ki'soa",

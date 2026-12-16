@@ -1,0 +1,277 @@
+<a mat-button routerLink="/batches" class="back"><mat-icon>arrow_back</mat-icon> Lots</a>
+
+@if (batchResource.isLoading() && !batch()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (batch(); as b) {
+  <header class="page-header">
+    <div>
+      <h1>{{ b.code }} <span class="tag" [class]="b.status.value">{{ b.status.label }}</span></h1>
+      <p class="subtitle">{{ b.production.name }} · {{ b.building.code }} — {{ b.building.name }}</p>
+    </div>
+    @if (b.can.change_status) {
+      <div class="actions">
+        @if (b.status.value === 'planned') {
+          <button mat-flat-button (click)="transition('start')"><mat-icon>play_arrow</mat-icon> Démarrer</button>
+          <button mat-stroked-button (click)="transition('cancel')">Annuler le lot</button>
+        }
+        @if (b.status.value === 'active') {
+          <button
+            mat-flat-button
+            (click)="transition('complete')"
+            [disabled]="b.current_headcount > 0"
+            [matTooltip]="b.current_headcount > 0 ? 'Enregistrez d\'abord la sortie des ' + b.current_headcount + ' animaux restants' : ''"
+          >
+            <mat-icon>flag</mat-icon> Clôturer
+          </button>
+        }
+      </div>
+    }
+  </header>
+
+  <section class="facts">
+    <div><span class="label">Effectif</span><strong>{{ b.current_headcount }}</strong> / {{ b.initial_headcount }} têtes</div>
+    <div><span class="label">Début</span>{{ b.started_on | date: 'dd/MM/yyyy' }}</div>
+    <div>
+      <span class="label">{{ b.ended_on ? 'Fin' : 'Fin prévue' }}</span>
+      {{ (b.ended_on ?? b.expected_end_on) | date: 'dd/MM/yyyy' }}
+    </div>
+    <div><span class="label">Durée</span>{{ b.duration_days }} jours</div>
+    <div><span class="label">Poids d'entrée</span>{{ b.initial_avg_weight_kg ? (b.initial_avg_weight_kg | number: '1.0-1') + ' kg' : '—' }}</div>
+  </section>
+  @if (b.notes) {
+    <p class="muted">{{ b.notes }}</p>
+  }
+
+  <mat-tab-group animationDuration="0ms">
+    <!-- Plan d'alimentation -->
+    <mat-tab label="Rations">
+      <div class="tab">
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="rations()" class="full">
+            <ng-container matColumnDef="input">
+              <th mat-header-cell *matHeaderCellDef>Aliment</th>
+              <td mat-cell *matCellDef="let r">
+                {{ r.input.name }}
+                @if (r.in_effect) {
+                  <span class="tag active">en vigueur</span>
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="kg">
+              <th mat-header-cell *matHeaderCellDef class="num">Ration</th>
+              <td mat-cell *matCellDef="let r" class="num">{{ r.kg_per_head_per_day | number: '1.0-3' }} kg/tête/j</td>
+            </ng-container>
+            <ng-container matColumnDef="period">
+              <th mat-header-cell *matHeaderCellDef>Période</th>
+              <td mat-cell *matCellDef="let r">
+                du {{ r.starts_on | date: 'dd/MM/yyyy' }}
+                {{ r.ends_on ? 'au ' + (r.ends_on | date: 'dd/MM/yyyy') : '(sans fin)' }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="need">
+              <th mat-header-cell *matHeaderCellDef class="num">Besoin du jour</th>
+              <td mat-cell *matCellDef="let r" class="num">{{ r.in_effect ? (r.daily_need_kg | number: '1.0-1') + ' kg' : '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let r" class="num">
+                @if (auth.isManager() && isActive()) {
+                  @if (!r.ends_on) {
+                    <button mat-icon-button matTooltip="Terminer aujourd'hui" (click)="endRation(r)"><mat-icon>event_busy</mat-icon></button>
+                  }
+                  <button mat-icon-button matTooltip="Supprimer" (click)="deleteRation(r)"><mat-icon>delete</mat-icon></button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="rationColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: rationColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell muted" [attr.colspan]="rationColumns.length">Aucune ration définie.</td>
+            </tr>
+          </table>
+        </div>
+
+        @if (auth.isManager() && (b.status.value === 'active' || b.status.value === 'planned')) {
+          <form [formGroup]="rationForm" (ngSubmit)="addRation()" class="inline-form">
+            <h3>Ajouter une ration</h3>
+            <mat-form-field>
+              <mat-label>Aliment</mat-label>
+              <mat-select formControlName="input_id">
+                @for (f of feeds(); track f.id) {
+                  <mat-option [value]="f.id">{{ f.name }}</mat-option>
+                }
+              </mat-select>
+              <mat-error>{{ errorMessage(rationForm.controls.input_id) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Ration</mat-label>
+              <input matInput type="number" step="0.05" formControlName="kg_per_head_per_day" />
+              <span matTextSuffix>kg/tête/j</span>
+              <mat-error>{{ errorMessage(rationForm.controls.kg_per_head_per_day) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>À partir du</mat-label>
+              <input matInput [matDatepicker]="rationStart" formControlName="starts_on" />
+              <mat-datepicker-toggle matIconSuffix [for]="rationStart" />
+              <mat-datepicker #rationStart />
+              <mat-error>{{ errorMessage(rationForm.controls.starts_on) }}</mat-error>
+            </mat-form-field>
+            <button mat-flat-button type="submit">Ajouter</button>
+          </form>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Sorties d'animaux -->
+    <mat-tab label="Sorties d'animaux">
+      <div class="tab">
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="outputs()" class="full">
+            <ng-container matColumnDef="date">
+              <th mat-header-cell *matHeaderCellDef>Date</th>
+              <td mat-cell *matCellDef="let o">{{ o.occurred_on | date: 'dd/MM/yyyy' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="type">
+              <th mat-header-cell *matHeaderCellDef>Type</th>
+              <td mat-cell *matCellDef="let o">
+                <span class="tag" [class.critical]="o.type.value === 'mortality'">{{ o.type.label }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="heads">
+              <th mat-header-cell *matHeaderCellDef class="num">Têtes</th>
+              <td mat-cell *matCellDef="let o" class="num">{{ o.head_count }}</td>
+            </ng-container>
+            <ng-container matColumnDef="weight">
+              <th mat-header-cell *matHeaderCellDef class="num">Poids</th>
+              <td mat-cell *matCellDef="let o" class="num">
+                @if (o.total_weight_kg) {
+                  {{ o.total_weight_kg | number: '1.0-1' }} kg <span class="muted">(moy. {{ o.avg_weight_kg | number: '1.1-1' }})</span>
+                } @else {
+                  —
+                }
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="amount">
+              <th mat-header-cell *matHeaderCellDef class="num">Recette</th>
+              <td mat-cell *matCellDef="let o" class="num">{{ o.revenue ? (o.revenue.amount | ariary) : '—' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="notes">
+              <th mat-header-cell *matHeaderCellDef>Observations</th>
+              <td mat-cell *matCellDef="let o" class="notes">{{ o.notes }}</td>
+            </ng-container>
+            <ng-container matColumnDef="user">
+              <th mat-header-cell *matHeaderCellDef>Saisi par</th>
+              <td mat-cell *matCellDef="let o">{{ o.user.name }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef></th>
+              <td mat-cell *matCellDef="let o" class="num">
+                @if (auth.isManager() && isActive()) {
+                  <button mat-icon-button matTooltip="Annuler cette saisie" (click)="cancelOutput(o)"><mat-icon>undo</mat-icon></button>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="outputColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: outputColumns"></tr>
+            <tr class="mat-row" *matNoDataRow>
+              <td class="mat-cell muted" [attr.colspan]="outputColumns.length">Aucune sortie enregistrée.</td>
+            </tr>
+          </table>
+        </div>
+
+        @if (isActive()) {
+          <form [formGroup]="outputForm" (ngSubmit)="recordOutput()" class="inline-form">
+            <h3>Enregistrer une sortie</h3>
+            <mat-form-field>
+              <mat-label>Type</mat-label>
+              <mat-select formControlName="type">
+                @for (t of outputTypes(); track t.value) {
+                  <mat-option [value]="t.value">{{ t.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Nombre d'animaux</mat-label>
+              <input matInput type="number" min="1" [max]="b.current_headcount" formControlName="head_count" />
+              <mat-hint>{{ b.current_headcount }} présent(s)</mat-hint>
+              <mat-error>{{ errorMessage(outputForm.controls.head_count) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Date</mat-label>
+              <input matInput [matDatepicker]="outputDate" formControlName="occurred_on" />
+              <mat-datepicker-toggle matIconSuffix [for]="outputDate" />
+              <mat-datepicker #outputDate />
+              <mat-error>{{ errorMessage(outputForm.controls.occurred_on) }}</mat-error>
+            </mat-form-field>
+            <mat-form-field>
+              <mat-label>Poids total</mat-label>
+              <input matInput type="number" step="0.5" formControlName="total_weight_kg" />
+              <span matTextSuffix>kg</span>
+              <mat-error>{{ errorMessage(outputForm.controls.total_weight_kg) }}</mat-error>
+            </mat-form-field>
+            @if (outputForm.controls.type.value === 'sale') {
+              <mat-form-field>
+                <mat-label>Montant de la vente</mat-label>
+                <input matInput type="number" step="1000" formControlName="sale_amount" />
+                <span matTextSuffix>Ar</span>
+                <mat-error>{{ errorMessage(outputForm.controls.sale_amount) }}</mat-error>
+              </mat-form-field>
+            }
+            <mat-form-field class="wide">
+              <mat-label>{{ outputForm.controls.type.value === 'mortality' ? 'Cause ou symptômes' : 'Observations' }}</mat-label>
+              <input matInput formControlName="notes" />
+              <mat-error>{{ errorMessage(outputForm.controls.notes) }}</mat-error>
+            </mat-form-field>
+            <button mat-flat-button type="submit" [disabled]="saving()">Enregistrer</button>
+          </form>
+        }
+      </div>
+    </mat-tab>
+
+    <!-- Résultats technico-économiques (responsable) -->
+    @if (auth.isManager()) {
+      <mat-tab label="Résultats">
+        <div class="tab">
+          @if (performance(); as p) {
+            <div class="results">
+              <mat-card appearance="outlined">
+                <mat-card-header><mat-card-title>Technique</mat-card-title></mat-card-header>
+                <mat-card-content>
+                  <dl>
+                    <dt>Mortalité</dt><dd>{{ p.technical.mortality_heads }} tête(s) — {{ p.technical.mortality_rate ?? '—' }} %</dd>
+                    <dt>Vendus</dt><dd>{{ p.technical.sold_heads }} tête(s) — {{ p.technical.sold_weight_kg | number: '1.0-0' }} kg</dd>
+                    <dt>Poids moyen de vente</dt><dd>{{ p.technical.avg_sale_weight_kg ?? '—' }} kg</dd>
+                    <dt>Aliment consommé</dt><dd>{{ p.technical.feed_kg | number: '1.0-0' }} kg ({{ p.technical.feed_per_head_kg ?? '—' }} kg/tête)</dd>
+                    <dt matTooltip="kg d'aliment par kg de poids gagné">Indice de consommation</dt><dd>{{ p.technical.feed_conversion_ratio ?? '—' }}</dd>
+                  </dl>
+                </mat-card-content>
+              </mat-card>
+              <mat-card appearance="outlined">
+                <mat-card-header><mat-card-title>Économique</mat-card-title></mat-card-header>
+                <mat-card-content>
+                  <dl>
+                    <dt>Coût alimentaire</dt><dd>{{ p.economics.feed_cost | ariary }}</dd>
+                    <dt>Dépenses directes</dt><dd>{{ p.economics.direct_expenses | ariary }}</dd>
+                    <dt>Coût total</dt><dd>{{ p.economics.total_cost | ariary }}</dd>
+                    <dt>Recettes</dt><dd>{{ p.economics.revenue | ariary }}</dd>
+                    <dt>Marge du lot</dt>
+                    <dd [class.negative]="+p.economics.margin < 0" [class.positive]="+p.economics.margin > 0">
+                      <strong>{{ p.economics.margin | ariary }}</strong>
+                    </dd>
+                    <dt>Marge par animal vendu</dt><dd>{{ p.economics.margin_per_head_sold | ariary }}</dd>
+                  </dl>
+                </mat-card-content>
+              </mat-card>
+            </div>
+            <p class="muted small">
+              Coût alimentaire = aliment consommé × prix d'achat scellé dans le journal de stock.
+              Dépenses directes = activités et frais rattachés au lot (achat des animaux, vétérinaire, transport…).
+            </p>
+          }
+        </div>
+      </mat-tab>
+    }
+  </mat-tab-group>
+}
