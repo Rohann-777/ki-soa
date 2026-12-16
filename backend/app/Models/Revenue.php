@@ -38,4 +38,10 @@ class Revenue extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** Recette générée par une vente d'animaux : elle se gère depuis la sortie du lot. */
+    public function isAutomatic(): bool
+    {
+        return $this->batch_output_id !== null;
+    }
 }

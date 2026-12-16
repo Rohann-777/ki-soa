@@ -38,4 +38,19 @@ class Expense extends Model
     {
         return $this->belongsTo(User::class);
     }
+
+    /** Activité technique à l'origine de la dépense. */
+    public function activity(): BelongsTo
+    {
+        return $this->belongsTo(Activity::class);
+    }
+
+    /**
+     * Dépense générée par une autre opération (achat d'intrant, activité) :
+     * elle se modifie à la source, pas directement.
+     */
+    public function isAutomatic(): bool
+    {
+        return $this->stock_movement_id !== null || $this->activity_id !== null;
+    }
 }

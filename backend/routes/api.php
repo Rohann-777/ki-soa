@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BatchOutputController;
@@ -42,6 +43,8 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(
     Route::post('batches/{batch}/cancel', [BatchController::class, 'cancel'])->name('batches.cancel');
     Route::apiResource('batches.rations', RationController::class)->shallow()->except(['show']);
     Route::apiResource('batches.outputs', BatchOutputController::class)->shallow()->only(['index', 'store', 'destroy']);
+
+    Route::apiResource('activities', ActivityController::class);
 
     Route::apiResource('inputs', InputController::class);
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');

@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Activité technique réalisée sur un lot (nettoyage, vaccination, pesée…).
@@ -34,5 +35,11 @@ class Activity extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** Dépense générée par le coût de l'activité. */
+    public function expense(): HasOne
+    {
+        return $this->hasOne(Expense::class);
     }
 }

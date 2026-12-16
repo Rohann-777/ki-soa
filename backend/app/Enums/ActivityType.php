@@ -26,4 +26,15 @@ enum ActivityType: string
             self::Observation => 'Observation',
         };
     }
+
+    /** Catégorie de la dépense générée quand l'activité a un coût. */
+    public function expenseCategory(): ExpenseCategory
+    {
+        return match ($this) {
+            self::Vaccination, self::Treatment => ExpenseCategory::Health,
+            self::Cleaning, self::Maintenance => ExpenseCategory::Maintenance,
+            self::Transfer => ExpenseCategory::Transport,
+            self::Weighing, self::Weaning, self::Observation => ExpenseCategory::Other,
+        };
+    }
 }
