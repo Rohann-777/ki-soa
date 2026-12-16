@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BuildingController;
+use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\InputController;
 use App\Http\Controllers\Api\StockMovementController;
 use Illuminate\Support\Facades\Route;
@@ -34,4 +35,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
     Route::post('inputs/{input}/movements', [StockMovementController::class, 'store'])->name('inputs.movements.store');
     Route::get('inputs/{input}/ledger', [StockMovementController::class, 'ledger'])->name('inputs.ledger');
+
+    // Pas de update/destroy : une distribution a produit un mouvement scellé.
+    Route::apiResource('feed-distributions', FeedDistributionController::class)->only(['index', 'store', 'show']);
 });
