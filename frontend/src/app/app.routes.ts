@@ -39,6 +39,12 @@ export const routes: Routes = [
         loadComponent: () => import('./features/batches/batch-detail-page').then((m) => m.BatchDetailPage),
       },
       {
+        path: 'feeding',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Alimentation — Ki'soa",
+        loadComponent: () => import('./features/feeding/feeding-page').then((m) => m.FeedingPage),
+      },
+      {
         path: 'admin',
         canActivate: [roleGuard('admin')],
         title: "Administration — Ki'soa",
