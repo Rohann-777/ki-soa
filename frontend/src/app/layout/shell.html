@@ -17,6 +17,7 @@
           mat-list-item
           [routerLink]="item.path"
           routerLinkActive
+          [routerLinkActiveOptions]="{ exact: !!item.exact }"
           #link="routerLinkActive"
           [activated]="link.isActive"
           (click)="isHandset() && drawer.close()"
@@ -36,7 +37,7 @@
         </button>
       }
 
-      <span class="farm">{{ auth.user()?.farm?.name ?? 'Plateforme Ki\'soa' }}</span>
+      <span class="farm">{{ auth.user()?.farm?.name ?? "Plateforme Ki'soa" }}</span>
       <span class="spacer"></span>
 
       <app-notification-bell />

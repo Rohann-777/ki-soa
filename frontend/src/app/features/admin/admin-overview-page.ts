@@ -37,9 +37,15 @@ interface Overview {
             <mat-card-title>Exploitations</mat-card-title>
           </mat-card-header>
           <mat-card-content>
-            <p><strong>{{ o.farms.active }}</strong> active(s)</p>
-            <p><strong>{{ o.farms.suspended }}</strong> suspendue(s)</p>
-            <p><strong>{{ o.farms.archived }}</strong> archivée(s)</p>
+            <p>
+              <strong>{{ o.farms.active }}</strong> active(s)
+            </p>
+            <p>
+              <strong>{{ o.farms.suspended }}</strong> suspendue(s)
+            </p>
+            <p>
+              <strong>{{ o.farms.archived }}</strong> archivée(s)
+            </p>
           </mat-card-content>
         </mat-card>
         <mat-card appearance="outlined">
@@ -48,9 +54,15 @@ interface Overview {
             <mat-card-title>Comptes actifs</mat-card-title>
           </mat-card-header>
           <mat-card-content>
-            <p><strong>{{ o.active_users.manager }}</strong> responsable(s) d'exploitation</p>
-            <p><strong>{{ o.active_users.technician }}</strong> technicien(s)</p>
-            <p><strong>{{ o.active_users.admin }}</strong> administrateur(s)</p>
+            <p>
+              <strong>{{ o.active_users.manager }}</strong> responsable(s) d'exploitation
+            </p>
+            <p>
+              <strong>{{ o.active_users.technician }}</strong> technicien(s)
+            </p>
+            <p>
+              <strong>{{ o.active_users.admin }}</strong> administrateur(s)
+            </p>
             <p class="muted">{{ o.inactive_users }} compte(s) désactivé(s)</p>
           </mat-card-content>
         </mat-card>

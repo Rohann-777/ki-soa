@@ -19,6 +19,8 @@ interface NavItem {
   icon: string;
   label: string;
   roles: Role[];
+  /** Lien actif seulement sur cette URL exacte (pas sur ses sous-pages). */
+  exact?: boolean;
 }
 
 /**
@@ -26,15 +28,33 @@ interface NavItem {
  * de toute façon une action non autorisée (Policies côté serveur).
  */
 const NAV: NavItem[] = [
-  { path: '/dashboard', icon: 'dashboard', label: 'Tableau de bord', roles: ['manager', 'technician'] },
+  {
+    path: '/dashboard',
+    icon: 'dashboard',
+    label: 'Tableau de bord',
+    roles: ['manager', 'technician'],
+  },
   { path: '/batches', icon: 'pets', label: 'Lots', roles: ['manager', 'technician'] },
   { path: '/feeding', icon: 'restaurant', label: 'Alimentation', roles: ['manager', 'technician'] },
   { path: '/stocks', icon: 'inventory_2', label: 'Stocks', roles: ['manager', 'technician'] },
-  { path: '/forecasts', icon: 'event_upcoming', label: 'Prévisions de rupture', roles: ['manager', 'technician'] },
+  {
+    path: '/forecasts',
+    icon: 'event_upcoming',
+    label: 'Prévisions de rupture',
+    roles: ['manager', 'technician'],
+  },
   { path: '/activities', icon: 'assignment', label: 'Activités', roles: ['manager', 'technician'] },
   { path: '/buildings', icon: 'warehouse', label: 'Bâtiments', roles: ['manager', 'technician'] },
   { path: '/finance', icon: 'payments', label: 'Finances', roles: ['manager'] },
-  { path: '/admin', icon: 'admin_panel_settings', label: "Vue d'ensemble", roles: ['admin'] },
+  {
+    path: '/admin',
+    icon: 'admin_panel_settings',
+    label: "Vue d'ensemble",
+    roles: ['admin'],
+    exact: true,
+  },
+  { path: '/admin/farms', icon: 'agriculture', label: 'Exploitations', roles: ['admin'] },
+  { path: '/admin/users', icon: 'manage_accounts', label: 'Comptes et rôles', roles: ['admin'] },
 ];
 
 @Component({
