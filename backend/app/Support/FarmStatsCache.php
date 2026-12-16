@@ -49,12 +49,20 @@ final class FarmStatsCache
         return self::$muted;
     }
 
+    /**
+     * Le résultat est converti en données JSON (tableaux, chaînes, nombres)
+     * avant d'être mis en cache. Laravel 13 refuse de recréer des objets PHP
+     * lus dans le cache (cache.serializable_classes = false, protection contre
+     * les "gadget chains" si APP_KEY fuitait) : une Collection ou une date
+     * Carbon y reviendrait en __PHP_Incomplete_Class. Ces statistiques partent
+     * de toute façon en JSON vers l'interface : la conversion ne perd rien.
+     */
     public function remember(int $farmId, string $name, Closure $compute): mixed
     {
         return $this->cache->remember(
             "farm:{$farmId}:stats:v{$this->version($farmId)}:{$name}",
             self::TTL_SECONDS,
-            $compute,
+            fn () => json_decode(json_encode($compute(), JSON_THROW_ON_ERROR), true, 512, JSON_THROW_ON_ERROR),
         );
     }
 

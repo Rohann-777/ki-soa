@@ -6,6 +6,8 @@ use App\Models\Expense;
 use App\Models\User;
 use App\Support\FarmStatsCache;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use RuntimeException;
 use Tests\TestCase;
@@ -79,5 +81,33 @@ class FarmStatsCacheTest extends TestCase
         $cache->remember($this->manager->farm_id, 'x', fn () => 'A');
 
         $this->assertSame('B', $cache->remember($other->farm_id, 'x', fn () => 'B'));
+    }
+
+    /**
+     * Régression : Laravel 13 refuse de recréer des objets PHP lus dans le cache
+     * (cache.serializable_classes = false, protection contre les "gadget chains").
+     * Une Collection mise en cache revenait en __PHP_Incomplete_Class et vidait
+     * les listes du tableau de bord dès la deuxième lecture.
+     */
+    public function test_une_valeur_relue_depuis_un_cache_serialise_est_identique_au_calcul(): void
+    {
+        // Le store "array" des tests ne sérialise pas : on le fait sérialiser
+        // comme le store "database" de production.
+        config(['cache.stores.array.serialize' => true]);
+        Cache::forgetDriver('array');
+        $this->app->forgetInstance('cache.store');
+
+        $cache = app(FarmStatsCache::class);
+        $farmId = $this->manager->farm_id;
+        $compute = fn () => [
+            'items' => collect([['name' => 'Provende croissance', 'quantity' => '12.500']]),
+            'computed_at' => Carbon::parse('2026-12-16 08:00:00'),
+        ];
+
+        $first = $cache->remember($farmId, 'regression', $compute);
+        $second = $cache->remember($farmId, 'regression', fn () => $this->fail('La seconde lecture doit venir du cache.'));
+
+        $this->assertSame($first, $second);
+        $this->assertSame([['name' => 'Provende croissance', 'quantity' => '12.500']], $second['items']);
     }
 }
