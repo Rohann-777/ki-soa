@@ -1,0 +1,66 @@
+import { BreakpointObserver, Breakpoints } from '@angular/cdk/layout';
+import { Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatIconModule } from '@angular/material/icon';
+import { MatListModule } from '@angular/material/list';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatSidenavModule } from '@angular/material/sidenav';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { map } from 'rxjs';
+import { AuthService } from '../core/auth/auth-service';
+import { Role } from '../core/models';
+import { NotificationBell } from './notification-bell';
+
+interface NavItem {
+  path: string;
+  icon: string;
+  label: string;
+  roles: Role[];
+}
+
+/**
+ * Menu de navigation. Un lien masqué n'est qu'un confort : l'API refuse
+ * de toute façon une action non autorisée (Policies côté serveur).
+ */
+const NAV: NavItem[] = [
+  { path: '/dashboard', icon: 'dashboard', label: 'Tableau de bord', roles: ['manager', 'technician'] },
+  { path: '/admin', icon: 'admin_panel_settings', label: "Vue d'ensemble", roles: ['admin'] },
+];
+
+@Component({
+  selector: 'app-shell',
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    MatButtonModule,
+    MatDividerModule,
+    MatIconModule,
+    MatListModule,
+    MatMenuModule,
+    MatSidenavModule,
+    MatToolbarModule,
+    NotificationBell,
+  ],
+  templateUrl: './shell.html',
+  styleUrl: './shell.scss',
+})
+export class Shell {
+  protected readonly auth = inject(AuthService);
+
+  /** Petit écran : menu en surimpression, fermé par défaut. */
+  protected readonly isHandset = toSignal(
+    inject(BreakpointObserver)
+      .observe([Breakpoints.Handset, Breakpoints.TabletPortrait])
+      .pipe(map((result) => result.matches)),
+    { initialValue: false },
+  );
+
+  protected readonly navItems = computed(() => {
+    const role = this.auth.role();
+    return NAV.filter((item) => role !== null && item.roles.includes(role));
+  });
+}

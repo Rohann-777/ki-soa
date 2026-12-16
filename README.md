@@ -17,7 +17,7 @@ Projet individuel — Licence 3 SIO, ESMIA, module Framework PHP / Laravel (2026
 | Dossier     | Contenu                                         |
 |-------------|-------------------------------------------------|
 | `backend/`  | API REST Laravel 13 (authentification Sanctum)  |
-| `frontend/` | Application Angular (à venir)                   |
+| `frontend/` | Application Angular 22 + Angular Material       |
 | `docs/`     | Modèle de données et documentation technique    |
 
 ## Prérequis
@@ -25,6 +25,7 @@ Projet individuel — Licence 3 SIO, ESMIA, module Framework PHP / Laravel (2026
 - PHP 8.4 ou plus, extensions `pdo_mysql`, `bcmath`, `mbstring`, `openssl`
 - Composer 2
 - MySQL 8.0.16 ou plus (les contraintes `CHECK` sont ignorées par les versions antérieures)
+- Node.js 22 ou plus et npm (interface Angular)
 
 ## Installation du backend
 
@@ -41,15 +42,30 @@ php artisan migrate
 > journal de stock ne peuvent plus être vérifiés. La commande refuse d'écraser
 > une clé existante (option `--force` réservée à une base vide).
 
-## Lancement
-
-Trois processus en développement :
+## Installation de l'interface
 
 ```bash
+cd frontend
+npm install
+```
+
+## Lancement
+
+Quatre processus en développement :
+
+```bash
+# backend/
 php artisan serve           # API sur http://localhost:8000/api
 php artisan queue:work      # worker : alertes, prévisions, contrôles (jobs en file)
 php artisan schedule:work   # planificateur : tâches nocturnes
+
+# frontend/
+npm start                   # interface sur http://localhost:4200
 ```
+
+En développement, le serveur Angular transmet les appels `/api` à Laravel
+(`frontend/proxy.conf.json`) : l'interface et l'API partagent la même origine,
+sans configuration CORS.
 
 En production, le planificateur se lance par une seule entrée cron :
 `* * * * * php /chemin/vers/backend/artisan schedule:run`.
@@ -66,6 +82,7 @@ En production, le planificateur se lance par une seule entrée cron :
 | Commande                          | Rôle                                                          |
 |-----------------------------------|---------------------------------------------------------------|
 | `php artisan test`                | Lance les tests automatisés (SQLite en mémoire)               |
+| `npm test` (dans `frontend/`)     | Lance les tests de l'interface (Vitest)                       |
 | `php artisan stock:verify`        | Vérifie l'intégrité cryptographique des journaux de stock     |
 | `php artisan demo:concurrence`    | Démontre deux distributions simultanées des derniers sacs (MySQL) |
 | `php artisan ledger:key --show`   | Génère une clé sans modifier `.env`                           |

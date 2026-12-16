@@ -1,3 +1,38 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { AuthService } from './core/auth/auth-service';
+import { authGuard, guestGuard, roleGuard } from './core/auth/guards';
 
-export const routes: Routes = [];
+/**
+ * Chaque page est chargée à la demande (loadComponent) : le navigateur ne
+ * télécharge que le code des écrans réellement visités.
+ */
+export const routes: Routes = [
+  {
+    path: 'login',
+    canActivate: [guestGuard],
+    title: "Connexion — Ki'soa",
+    loadComponent: () => import('./features/auth/login-page').then((m) => m.LoginPage),
+  },
+  {
+    path: '',
+    canActivate: [authGuard],
+    loadComponent: () => import('./layout/shell').then((m) => m.Shell),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: () => inject(AuthService).homeUrl() },
+      {
+        path: 'dashboard',
+        canActivate: [roleGuard('manager', 'technician')],
+        title: "Tableau de bord — Ki'soa",
+        loadComponent: () => import('./features/dashboard/dashboard-page').then((m) => m.DashboardPage),
+      },
+      {
+        path: 'admin',
+        canActivate: [roleGuard('admin')],
+        title: "Administration — Ki'soa",
+        loadComponent: () => import('./features/admin/admin-overview-page').then((m) => m.AdminOverviewPage),
+      },
+    ],
+  },
+  { path: '**', redirectTo: '' },
+];

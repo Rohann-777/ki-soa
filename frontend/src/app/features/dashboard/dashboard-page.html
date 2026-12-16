@@ -1,0 +1,234 @@
+<header class="page-header">
+  <div>
+    <h1>Tableau de bord</h1>
+    @if (dashboard(); as d) {
+      <p class="subtitle">Calculé le {{ d.generated_at | date: "dd/MM/yyyy 'à' HH:mm" }}</p>
+    }
+  </div>
+  <button mat-stroked-button (click)="resource.reload()" [disabled]="resource.isLoading()">
+    <mat-icon>refresh</mat-icon> Actualiser
+  </button>
+</header>
+
+@if (resource.isLoading() && !dashboard()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (resource.error()) {
+  <mat-card appearance="outlined" class="error-card">
+    <mat-card-content>Le tableau de bord n'a pas pu être chargé.</mat-card-content>
+  </mat-card>
+}
+
+@if (dashboard(); as d) {
+  <!-- Chiffres clés -->
+  <section class="kpis">
+    <mat-card appearance="outlined" class="kpi">
+      <mat-icon>savings</mat-icon>
+      <div>
+        <span class="value">{{ d.batches.active }}</span>
+        <span class="label">lot(s) en cours · {{ d.batches.planned }} planifié(s)</span>
+      </div>
+    </mat-card>
+    <mat-card appearance="outlined" class="kpi">
+      <mat-icon>pets</mat-icon>
+      <div>
+        <span class="value">{{ d.batches.animals | number }}</span>
+        <span class="label">animaux présents</span>
+      </div>
+    </mat-card>
+    <mat-card appearance="outlined" class="kpi">
+      <mat-icon>warehouse</mat-icon>
+      <div>
+        <span class="value">{{ d.production_units.operational }} / {{ d.production_units.total }}</span>
+        <span class="label">unités en service · {{ d.production_units.capacity | number }} places</span>
+      </div>
+    </mat-card>
+    <mat-card appearance="outlined" class="kpi">
+      <mat-icon>inventory_2</mat-icon>
+      <div>
+        <span class="value">{{ d.stocks.value | ariary }}</span>
+        <span class="label">valeur du stock</span>
+      </div>
+    </mat-card>
+  </section>
+
+  <div class="grid">
+    <!-- Alertes -->
+    <mat-card appearance="outlined" class="alerts">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="avatar warn">warning</mat-icon>
+        <mat-card-title>Alertes</mat-card-title>
+        <mat-card-subtitle>Stocks critiques et commandes à passer</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        @for (stock of d.alerts.critical_stocks; track stock.input_id) {
+          <div class="alert-line critical">
+            <mat-icon>error</mat-icon>
+            <span><strong>{{ stock.name }}</strong> : stock critique ({{ stock.quantity | number: '1.0-1' }} {{ stock.unit }})</span>
+          </div>
+        }
+        @for (order of d.alerts.orders_to_place; track order.input_id) {
+          <div class="alert-line" [class.critical]="order.status === 'order_now'">
+            <mat-icon>local_shipping</mat-icon>
+            <span>
+              <strong>{{ order.name }}</strong> :
+              {{ order.status === 'order_now' ? 'commander maintenant' : 'commander avant le ' + (order.order_deadline_on | date: 'dd/MM') }}
+              — {{ order.suggested_order_quantity | number: '1.0-0' }} {{ order.unit }} suggérés
+            </span>
+          </div>
+        }
+        @if (!d.alerts.critical_stocks.length && !d.alerts.orders_to_place.length) {
+          <p class="muted">Aucune alerte : les stocks sont suffisants.</p>
+        }
+        @if (d.next_stockout; as next) {
+          <p class="next-stockout">
+            Prochaine rupture prévue : <strong>{{ next.input }}</strong> le
+            {{ next.stockout_on | date: 'dd/MM/yyyy' }} ({{ next.days_remaining | number: '1.0-1' }} jours de stock).
+          </p>
+        }
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Indicateurs calculés -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="avatar">insights</mat-icon>
+        <mat-card-title>Indicateurs</mat-card-title>
+      </mat-card-header>
+      <mat-card-content class="indicators">
+        <div matTooltip="Animaux présents / places des bâtiments en service">
+          <span class="value">{{ d.indicators.occupancy_rate ?? '—' }} %</span>
+          <span class="label">Taux d'occupation</span>
+        </div>
+        <div matTooltip="Mortalités des lots en cours / effectif initial">
+          <span class="value">{{ d.indicators.mortality_rate_active_batches ?? '—' }} %</span>
+          <span class="label">Mortalité (lots en cours)</span>
+        </div>
+        <div
+          matTooltip="Aliment distribué sur 7 jours / besoin théorique des rations (bon entre 90 et 110 %)"
+          [class]="'level-' + complianceLevel(d.indicators.ration_compliance_7d)"
+        >
+          <span class="value">{{ d.indicators.ration_compliance_7d ?? '—' }} %</span>
+          <span class="label">Respect des rations (7 j)</span>
+        </div>
+        <div matTooltip="Indice de consommation : kg d'aliment par kg de poids gagné">
+          <span class="value">{{ d.indicators.avg_feed_conversion_ratio ?? '—' }}</span>
+          <span class="label">IC moyen (lots terminés)</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="grid">
+    <!-- État des stocks -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="avatar">inventory</mat-icon>
+        <mat-card-title>État des stocks</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="d.stocks.items" class="stock-table">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Intrant</th>
+            <td mat-cell *matCellDef="let item">{{ item.name }}</td>
+          </ng-container>
+          <ng-container matColumnDef="category">
+            <th mat-header-cell *matHeaderCellDef>Catégorie</th>
+            <td mat-cell *matCellDef="let item">{{ item.category }}</td>
+          </ng-container>
+          <ng-container matColumnDef="quantity">
+            <th mat-header-cell *matHeaderCellDef class="num">Disponible</th>
+            <td mat-cell *matCellDef="let item" class="num">{{ item.quantity_available | number: '1.0-1' }} {{ item.unit }}</td>
+          </ng-container>
+          <ng-container matColumnDef="threshold">
+            <th mat-header-cell *matHeaderCellDef class="num">Seuil</th>
+            <td mat-cell *matCellDef="let item" class="num">{{ item.alert_threshold | number: '1.0-0' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let item">
+              @if (item.is_critical) {
+                <span class="badge critical">Critique</span>
+              }
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="stockColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: stockColumns" [class.row-critical]="row.is_critical"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Activités récentes -->
+    <mat-card appearance="outlined">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="avatar">event_note</mat-icon>
+        <mat-card-title>Activités récentes</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        @for (activity of d.recent_activities; track activity.id) {
+          <div class="activity">
+            <div class="activity-head">
+              <strong>{{ activity.type }}</strong>
+              <span class="muted">{{ activity.batch }} · {{ activity.performed_at | date: 'dd/MM HH:mm' }}</span>
+            </div>
+            @if (activity.description) {
+              <p>{{ activity.description }}</p>
+            }
+            <span class="muted small">par {{ activity.user }}</span>
+          </div>
+        } @empty {
+          <p class="muted">Aucune activité enregistrée.</p>
+        }
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- Finances : présentes seulement pour le responsable (Gate côté serveur) -->
+  @if (d.finance; as f) {
+    <mat-card appearance="outlined" class="finance">
+      <mat-card-header>
+        <mat-icon mat-card-avatar class="avatar">payments</mat-icon>
+        <mat-card-title>Finances</mat-card-title>
+        <mat-card-subtitle>Marge simplifiée = recettes − dépenses</mat-card-subtitle>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="finance-totals">
+          <div>
+            <span class="label">Ce mois-ci</span>
+            <span>Recettes {{ f.month_to_date.revenues | ariary }}</span>
+            <span>Dépenses {{ f.month_to_date.expenses | ariary }}</span>
+            <strong [class.negative]="isNegative(f.month_to_date.margin)">Marge {{ f.month_to_date.margin | ariary }}</strong>
+          </div>
+          <div>
+            <span class="label">Depuis le 1er janvier</span>
+            <span>Recettes {{ f.year_to_date.revenues | ariary }}</span>
+            <span>Dépenses {{ f.year_to_date.expenses | ariary }}</span>
+            <strong [class.negative]="isNegative(f.year_to_date.margin)">
+              Marge {{ f.year_to_date.margin | ariary }}
+              @if (f.year_to_date.margin_rate) {
+                ({{ f.year_to_date.margin_rate }} %)
+              }
+            </strong>
+          </div>
+        </div>
+
+        <div class="chart" role="img" aria-label="Recettes et dépenses des six derniers mois">
+          @for (m of monthlyBars(); track m.month) {
+            <div class="month">
+              <div class="bars">
+                <div class="bar revenue" [style.height.%]="m.revenuesPct" [matTooltip]="'Recettes : ' + (m.revenues | ariary)"></div>
+                <div class="bar expense" [style.height.%]="m.expensesPct" [matTooltip]="'Dépenses : ' + (m.expenses | ariary)"></div>
+              </div>
+              <span class="month-label">{{ m.label }}</span>
+            </div>
+          }
+        </div>
+        <div class="legend">
+          <span><i class="dot revenue"></i> Recettes</span>
+          <span><i class="dot expense"></i> Dépenses</span>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+}
