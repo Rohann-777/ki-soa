@@ -1,0 +1,72 @@
+.forecasts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.forecast {
+  border-left: 4px solid var(--mat-sys-primary);
+
+  &.order_soon {
+    border-left-color: var(--mat-sys-tertiary);
+  }
+
+  &.order_now {
+    border-left-color: var(--mat-sys-error);
+  }
+
+  &.no_consumption {
+    border-left-color: var(--mat-sys-outline-variant);
+  }
+}
+
+mat-card-header {
+  margin-bottom: 12px;
+}
+
+.stock-line {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+mat-progress-bar.warn {
+  --mat-progress-bar-active-indicator-color: var(--mat-sys-error);
+}
+
+dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  margin: 16px 0 0;
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant);
+}
+
+dd {
+  margin: 0;
+  text-align: right;
+}
+
+.method {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 16px 0 0;
+  font: var(--mat-sys-body-small);
+}
+
+.method-list li {
+  margin-bottom: 6px;
+}
+
+.coverage {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
