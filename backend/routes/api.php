@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\NotificationController;
 use App\Http\Controllers\Api\ProductionController;
 use App\Http\Controllers\Api\RationController;
 use App\Http\Controllers\Api\RevenueController;
+use App\Http\Controllers\Api\StockForecastController;
 use App\Http\Controllers\Api\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -71,6 +72,10 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
     Route::post('inputs/{input}/movements', [StockMovementController::class, 'store'])->name('inputs.movements.store');
     Route::get('inputs/{input}/ledger', [StockMovementController::class, 'ledger'])->name('inputs.ledger');
+
+    // Module personnel : prévision de rupture d'aliment.
+    Route::get('forecasts', [StockForecastController::class, 'index'])->name('forecasts.index');
+    Route::post('forecasts/refresh', [StockForecastController::class, 'refresh'])->name('forecasts.refresh');
 
     // Pas de update/destroy : une distribution a produit un mouvement scellé.
     Route::apiResource('feed-distributions', FeedDistributionController::class)->only(['index', 'store', 'show']);
