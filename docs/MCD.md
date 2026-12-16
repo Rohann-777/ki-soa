@@ -246,11 +246,12 @@ Chaque mouvement de stock est scellé par un HMAC et lié au mouvement précéde
 **du même intrant** :
 
 ```
-hash(n) = HMAC-SHA256( LEDGER_KEY,
-          previous_hash | farm_id | input_id | batch_id | user_id | type
-          | quantity | stock_before | stock_after | moved_at )
+hash(n) = HMAC-SHA256( LEDGER_KEY, JSON{ previous_hash, farm_id, input_id, batch_id,
+          user_id, type, quantity, stock_before, stock_after, unit_price, reason, moved_at } )
 ```
 
+- La représentation est un JSON à clés ordonnées, décimaux normalisés (`12.500`) :
+  une simple concaténation `a|b|c` serait ambiguë si un motif contenait `|`.
 - Le premier mouvement d'un intrant a pour `previous_hash` la valeur « genèse »
   (64 zéros).
 - L'index unique `(input_id, previous_hash)` interdit qu'une chaîne se divise en
@@ -262,6 +263,8 @@ hash(n) = HMAC-SHA256( LEDGER_KEY,
 - La vérification contrôle pour chaque intrant : le sceau de chaque mouvement,
   le chaînage `previous_hash`, la continuité `stock_before(n) = stock_after(n-1)`
   et l'égalité entre `inputs.quantity_available` et le dernier `stock_after`.
+- Implémentation : `LedgerSigner` (sceau), `LedgerVerifier` (contrôle),
+  commande `php artisan stock:verify`, route `GET /api/inputs/{id}/ledger`.
 
 ### Confidentialité : chiffrement de données personnelles
 
