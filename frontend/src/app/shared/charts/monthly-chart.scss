@@ -1,0 +1,164 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+
+  mat-button-toggle-group {
+    --mat-button-toggle-height: 34px;
+    --mat-button-toggle-shape: 12px;
+    --mat-button-toggle-selected-state-background-color: var(--kisoa-pink-100);
+  }
+}
+
+.legend {
+  display: flex;
+  gap: 16px;
+  font-size: 13px;
+  color: var(--kisoa-plum-700);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.revenue {
+  background: var(--kisoa-series-revenue);
+}
+
+.expense {
+  background: var(--kisoa-series-expense);
+}
+
+// --- Graphique : axe Y | zone de tracé, puis axe X sous la zone ------------------
+
+.chart {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-rows: 210px auto;
+}
+
+.y-axis {
+  position: relative;
+
+  span {
+    position: absolute;
+    right: 8px;
+    transform: translateY(50%);
+    font-size: 11px;
+    color: var(--mat-sys-on-surface-variant);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.plot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+}
+
+// Quadrillage : trait fin plein, discret ; la ligne de base un ton plus soutenu.
+.gridline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: #f2e6eb;
+
+  &.baseline {
+    background: #dcc8d1;
+  }
+}
+
+// Une colonne par mois : toute sa hauteur sert de zone de survol.
+.column {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  border-radius: 10px;
+  outline: none;
+  transition: background-color 150ms ease;
+
+  &:hover,
+  &:focus-visible {
+    background: rgb(255 228 236 / 55%);
+  }
+
+  &:focus-visible {
+    box-shadow: inset 0 0 0 2px var(--kisoa-pink-400);
+  }
+}
+
+// Barres fines (24 px au plus), extrémité arrondie, base carrée sur l'axe.
+.bar {
+  width: min(24px, 34%);
+  min-height: 2px;
+  border-radius: 4px 4px 0 0;
+  transform-origin: bottom;
+  animation: grow 700ms var(--kisoa-ease-out) both;
+}
+
+.x-axis {
+  grid-column: 2;
+  display: flex;
+  padding-top: 8px;
+
+  span {
+    flex: 1;
+    font-size: 12px;
+    text-align: center;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// --- Vue tableau -----------------------------------------------------------------
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+
+  th,
+  td {
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--kisoa-pink-50);
+    text-align: left;
+  }
+
+  thead th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  tbody th {
+    font-weight: 500;
+  }
+
+  .num {
+    text-align: right;
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0);
+  }
+}

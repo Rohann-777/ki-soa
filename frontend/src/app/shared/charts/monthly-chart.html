@@ -1,0 +1,82 @@
+<div class="chart-head">
+  <div class="legend">
+    <span><i class="swatch revenue"></i>Recettes</span>
+    <span><i class="swatch expense"></i>Dépenses</span>
+  </div>
+
+  <mat-button-toggle-group
+    [value]="view()"
+    (change)="view.set($event.value)"
+    hideSingleSelectionIndicator
+    aria-label="Mode d'affichage"
+  >
+    <mat-button-toggle value="chart" aria-label="Graphique">
+      <mat-icon>bar_chart</mat-icon>
+    </mat-button-toggle>
+    <mat-button-toggle value="table" aria-label="Tableau">
+      <mat-icon>table_rows</mat-icon>
+    </mat-button-toggle>
+  </mat-button-toggle-group>
+</div>
+
+@if (view() === 'chart') {
+  <div class="chart" role="img" [attr.aria-label]="summary()">
+    <div class="y-axis" aria-hidden="true">
+      @for (tick of ticks(); track tick.value) {
+        <span [style.bottom.%]="tick.pct">{{ tick.label }}</span>
+      }
+    </div>
+
+    <div class="plot">
+      @for (tick of ticks(); track tick.value) {
+        <span
+          class="gridline"
+          [class.baseline]="tick.value === 0"
+          [style.bottom.%]="tick.pct"
+        ></span>
+      }
+
+      @for (column of columns(); track column.key) {
+        <div
+          class="column"
+          tabindex="0"
+          [matTooltip]="column.tooltip"
+          matTooltipClass="multiline-tooltip"
+          matTooltipPosition="above"
+        >
+          <span class="bar revenue" [style.height.%]="column.revenuesPct"></span>
+          <span class="bar expense" [style.height.%]="column.expensesPct"></span>
+        </div>
+      }
+    </div>
+
+    <div class="x-axis" aria-hidden="true">
+      @for (column of columns(); track column.key) {
+        <span>{{ column.label }}</span>
+      }
+    </div>
+  </div>
+} @else {
+  <div class="table-wrapper">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">Mois</th>
+          <th scope="col" class="num">Recettes</th>
+          <th scope="col" class="num">Dépenses</th>
+          <th scope="col" class="num">Marge</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (column of columns(); track column.key) {
+          <tr>
+            <th scope="row">{{ column.longLabel }}</th>
+            <td class="num">{{ column.revenues | ariary }}</td>
+            <td class="num">{{ column.expenses | ariary }}</td>
+            <td class="num">{{ column.margin | ariary }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+}

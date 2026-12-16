@@ -1,270 +1,292 @@
-<header class="page-header">
-  <div>
-    <h1>Tableau de bord</h1>
-    @if (dashboard(); as d) {
-      <p class="subtitle">Calculé le {{ d.generated_at | date: "dd/MM/yyyy 'à' HH:mm" }}</p>
-    }
-  </div>
-  <button mat-stroked-button (click)="resource.reload()" [disabled]="resource.isLoading()">
-    <mat-icon>refresh</mat-icon> Actualiser
-  </button>
-</header>
-
 @if (resource.isLoading() && !dashboard()) {
-  <mat-progress-bar mode="indeterminate" />
+  <mat-progress-bar mode="indeterminate" class="loading" />
 }
 
 @if (resource.error()) {
-  <mat-card appearance="outlined" class="error-card">
-    <mat-card-content>Le tableau de bord n'a pas pu être chargé.</mat-card-content>
-  </mat-card>
+  <div class="panel load-error" role="alert">
+    <mat-icon>cloud_off</mat-icon>
+    <span>Le tableau de bord n'a pas pu être chargé.</span>
+    <button mat-button (click)="resource.reload()">Réessayer</button>
+  </div>
 }
 
 @if (dashboard(); as d) {
+  <!-- Bandeau d'accueil -->
+  <section class="welcome">
+    <div class="welcome-text">
+      <span class="eyebrow">{{ farmName() }}</span>
+      <h1>Tableau de bord</h1>
+      <p class="summary">
+        {{ d.batches.active }} lot(s) en cours et {{ d.batches.animals | number }} animaux présents.
+        @if (d.next_stockout; as next) {
+          Prochaine rupture d'aliment : <strong>{{ next.input }}</strong>, dans
+          {{ next.days_remaining | number: '1.0-1' }} jour(s).
+        } @else {
+          Aucune rupture d'aliment n'est prévue.
+        }
+      </p>
+      <div class="welcome-actions">
+        <a mat-flat-button class="on-dark" routerLink="/feeding">
+          <mat-icon>restaurant</mat-icon>
+          Distribuer de l'aliment
+        </a>
+        <button
+          mat-stroked-button
+          class="ghost"
+          (click)="resource.reload()"
+          [disabled]="resource.isLoading()"
+        >
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+      <small class="computed">
+        Calculé le {{ d.generated_at | date: "dd/MM/yyyy 'à' HH:mm" }}
+      </small>
+    </div>
+    <app-pig-mascot class="welcome-pig" [mood]="pigMood()" />
+  </section>
+
   <!-- Chiffres clés -->
   <section class="kpis">
-    <mat-card appearance="outlined" class="kpi">
-      <mat-icon>savings</mat-icon>
+    <article class="kpi">
+      <span class="kpi-icon"><mat-icon>savings</mat-icon></span>
       <div>
-        <span class="value">{{ d.batches.active }}</span>
-        <span class="label">lot(s) en cours · {{ d.batches.planned }} planifié(s)</span>
+        <span class="kpi-label">Lots en cours</span>
+        <span class="kpi-value">{{ d.batches.active }}</span>
+        <span class="kpi-hint">{{ d.batches.planned }} planifié(s)</span>
       </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="kpi">
-      <mat-icon>pets</mat-icon>
+    </article>
+    <article class="kpi">
+      <span class="kpi-icon mint"><mat-icon>pets</mat-icon></span>
       <div>
-        <span class="value">{{ d.batches.animals | number }}</span>
-        <span class="label">animaux présents</span>
+        <span class="kpi-label">Animaux présents</span>
+        <span class="kpi-value">{{ d.batches.animals | number }}</span>
+        <span class="kpi-hint">dans les lots en cours</span>
       </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="kpi">
-      <mat-icon>warehouse</mat-icon>
+    </article>
+    <article class="kpi">
+      <span class="kpi-icon apricot"><mat-icon>warehouse</mat-icon></span>
       <div>
-        <span class="value"
+        <span class="kpi-label">Bâtiments en service</span>
+        <span class="kpi-value"
           >{{ d.production_units.operational }} / {{ d.production_units.total }}</span
         >
-        <span class="label"
-          >unités en service · {{ d.production_units.capacity | number }} places</span
-        >
+        <span class="kpi-hint">{{ d.production_units.capacity | number }} places</span>
       </div>
-    </mat-card>
-    <mat-card appearance="outlined" class="kpi">
-      <mat-icon>inventory_2</mat-icon>
+    </article>
+    <article class="kpi">
+      <span class="kpi-icon plum"><mat-icon>inventory_2</mat-icon></span>
       <div>
-        <span class="value">{{ d.stocks.value | ariary }}</span>
-        <span class="label">valeur du stock</span>
+        <span class="kpi-label">Valeur du stock</span>
+        <span class="kpi-value">{{ d.stocks.value | ariary }}</span>
+        <span class="kpi-hint">{{ d.stocks.items.length }} intrant(s) suivi(s)</span>
       </div>
-    </mat-card>
+    </article>
   </section>
 
   <div class="grid">
     <!-- Alertes -->
-    <mat-card appearance="outlined" class="alerts">
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="avatar warn">warning</mat-icon>
-        <mat-card-title>Alertes</mat-card-title>
-        <mat-card-subtitle>Stocks critiques et commandes à passer</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
+    <section class="panel">
+      <header class="panel-header">
+        <div>
+          <h2>Alertes</h2>
+          <p>Stocks critiques et commandes à passer</p>
+        </div>
+        <a mat-button routerLink="/forecasts">
+          Prévisions
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </header>
+
+      @if (d.next_stockout; as next) {
+        <div class="next-stockout">
+          <span class="countdown">
+            <strong>{{ next.days_remaining | number: '1.0-1' }}</strong>
+            <small>jour(s)</small>
+          </span>
+          <span>
+            <span class="eyebrow">Prochaine rupture</span>
+            <strong class="input">{{ next.input }}</strong>
+            <span class="date">le {{ next.stockout_on | date: 'EEEE d MMMM' }}</span>
+          </span>
+        </div>
+      }
+
+      <ul class="alert-list">
         @for (stock of d.alerts.critical_stocks; track stock.input_id) {
-          <div class="alert-line critical">
-            <mat-icon>error</mat-icon>
-            <span
-              ><strong>{{ stock.name }}</strong> : stock critique ({{
-                stock.quantity | number: '1.0-1'
-              }}
-              {{ stock.unit }})</span
+          <li class="alert danger">
+            <span class="alert-icon"><mat-icon>error</mat-icon></span>
+            <span class="alert-text">
+              <strong>{{ stock.name }}</strong>
+              <span>Stock critique : {{ stock.quantity | number: '1.0-1' }} {{ stock.unit }}</span>
+            </span>
+            <a
+              mat-icon-button
+              [routerLink]="['/stocks', stock.input_id]"
+              [attr.aria-label]="'Voir ' + stock.name"
             >
-          </div>
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          </li>
         }
         @for (order of d.alerts.orders_to_place; track order.input_id) {
-          <div class="alert-line" [class.critical]="order.status === 'order_now'">
-            <mat-icon>local_shipping</mat-icon>
-            <span>
-              <strong>{{ order.name }}</strong> :
-              {{
-                order.status === 'order_now'
-                  ? 'commander maintenant'
-                  : 'commander avant le ' + (order.order_deadline_on | date: 'dd/MM')
-              }}
-              — {{ order.suggested_order_quantity | number: '1.0-0' }} {{ order.unit }} suggérés
+          <li class="alert" [class.danger]="order.status === 'order_now'">
+            <span class="alert-icon"><mat-icon>local_shipping</mat-icon></span>
+            <span class="alert-text">
+              <strong>{{ order.name }}</strong>
+              <span>
+                {{
+                  order.status === 'order_now'
+                    ? 'Commander maintenant'
+                    : 'Commander avant le ' + (order.order_deadline_on | date: 'dd/MM')
+                }}
+                · {{ order.suggested_order_quantity | number: '1.0-0' }} {{ order.unit }}
+                suggérés
+              </span>
             </span>
-          </div>
+            <a
+              mat-icon-button
+              [routerLink]="['/stocks', order.input_id]"
+              [attr.aria-label]="'Voir ' + order.name"
+            >
+              <mat-icon>chevron_right</mat-icon>
+            </a>
+          </li>
         }
         @if (!d.alerts.critical_stocks.length && !d.alerts.orders_to_place.length) {
-          <p class="muted">Aucune alerte : les stocks sont suffisants.</p>
+          <li class="all-good">
+            <mat-icon>check_circle</mat-icon>
+            Aucune alerte : les stocks sont suffisants.
+          </li>
         }
-        @if (d.next_stockout; as next) {
-          <p class="next-stockout">
-            Prochaine rupture prévue : <strong>{{ next.input }}</strong> le
-            {{ next.stockout_on | date: 'dd/MM/yyyy' }} ({{
-              next.days_remaining | number: '1.0-1'
-            }}
-            jours de stock).
-          </p>
-        }
-      </mat-card-content>
-    </mat-card>
+      </ul>
+    </section>
 
-    <!-- Indicateurs calculés -->
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="avatar">insights</mat-icon>
-        <mat-card-title>Indicateurs</mat-card-title>
-      </mat-card-header>
-      <mat-card-content class="indicators">
-        <div matTooltip="Animaux présents / places des bâtiments en service">
-          <span class="value">{{ d.indicators.occupancy_rate ?? '—' }} %</span>
-          <span class="label">Taux d'occupation</span>
+    <!-- Indicateurs -->
+    <section class="panel">
+      <header class="panel-header">
+        <div>
+          <h2>Indicateurs</h2>
+          <p>Survolez une jauge pour sa définition</p>
         </div>
-        <div matTooltip="Mortalités des lots en cours / effectif initial">
-          <span class="value">{{ d.indicators.mortality_rate_active_batches ?? '—' }} %</span>
-          <span class="label">Mortalité (lots en cours)</span>
-        </div>
-        <div
-          matTooltip="Aliment distribué sur 7 jours / besoin théorique des rations (bon entre 90 et 110 %)"
-          [class]="'level-' + complianceLevel(d.indicators.ration_compliance_7d)"
-        >
-          <span class="value">{{ d.indicators.ration_compliance_7d ?? '—' }} %</span>
-          <span class="label">Respect des rations (7 j)</span>
-        </div>
-        <div matTooltip="Indice de consommation : kg d'aliment par kg de poids gagné">
-          <span class="value">{{ d.indicators.avg_feed_conversion_ratio ?? '—' }}</span>
-          <span class="label">IC moyen (lots terminés)</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
+      </header>
+      <div class="gauges">
+        @for (gauge of gauges(); track gauge.key) {
+          <app-ring-gauge
+            [percent]="gauge.percent"
+            [display]="gauge.display"
+            [unit]="gauge.unit"
+            [label]="gauge.label"
+            [tone]="gauge.tone"
+            [status]="gauge.status"
+            [matTooltip]="gauge.help"
+          />
+        }
+      </div>
+    </section>
   </div>
 
   <div class="grid">
-    <!-- État des stocks -->
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="avatar">inventory</mat-icon>
-        <mat-card-title>État des stocks</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <table mat-table [dataSource]="d.stocks.items" class="stock-table">
-          <ng-container matColumnDef="name">
-            <th mat-header-cell *matHeaderCellDef>Intrant</th>
-            <td mat-cell *matCellDef="let item">{{ item.name }}</td>
-          </ng-container>
-          <ng-container matColumnDef="category">
-            <th mat-header-cell *matHeaderCellDef>Catégorie</th>
-            <td mat-cell *matCellDef="let item">{{ item.category }}</td>
-          </ng-container>
-          <ng-container matColumnDef="quantity">
-            <th mat-header-cell *matHeaderCellDef class="num">Disponible</th>
-            <td mat-cell *matCellDef="let item" class="num">
-              {{ item.quantity_available | number: '1.0-1' }} {{ item.unit }}
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="threshold">
-            <th mat-header-cell *matHeaderCellDef class="num">Seuil</th>
-            <td mat-cell *matCellDef="let item" class="num">
-              {{ item.alert_threshold | number: '1.0-0' }}
-            </td>
-          </ng-container>
-          <ng-container matColumnDef="status">
-            <th mat-header-cell *matHeaderCellDef></th>
-            <td mat-cell *matCellDef="let item">
-              @if (item.is_critical) {
-                <span class="badge critical">Critique</span>
-              }
-            </td>
-          </ng-container>
-          <tr mat-header-row *matHeaderRowDef="stockColumns"></tr>
-          <tr
-            mat-row
-            *matRowDef="let row; columns: stockColumns"
-            [class.row-critical]="row.is_critical"
-          ></tr>
-        </table>
-      </mat-card-content>
-    </mat-card>
+    <section class="panel">
+      <header class="panel-header">
+        <div>
+          <h2>État des stocks</h2>
+          <p>Niveau par rapport au seuil d'alerte (repère vertical)</p>
+        </div>
+        <a mat-button routerLink="/stocks">
+          Stocks
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </header>
+      <app-stock-levels [items]="d.stocks.items" />
+    </section>
 
-    <!-- Activités récentes -->
-    <mat-card appearance="outlined">
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="avatar">event_note</mat-icon>
-        <mat-card-title>Activités récentes</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        @for (activity of d.recent_activities; track activity.id) {
-          <div class="activity">
-            <div class="activity-head">
-              <strong>{{ activity.type }}</strong>
-              <span class="muted"
-                >{{ activity.batch }} · {{ activity.performed_at | date: 'dd/MM HH:mm' }}</span
-              >
-            </div>
-            @if (activity.description) {
-              <p>{{ activity.description }}</p>
-            }
-            <span class="muted small">par {{ activity.user }}</span>
-          </div>
-        } @empty {
-          <p class="muted">Aucune activité enregistrée.</p>
-        }
-      </mat-card-content>
-    </mat-card>
+    <section class="panel">
+      <header class="panel-header">
+        <div>
+          <h2>Activités récentes</h2>
+          <p>Derniers soins, pesées et interventions</p>
+        </div>
+        <a mat-button routerLink="/activities">
+          Activités
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </header>
+      <app-activity-timeline [activities]="d.recent_activities" />
+    </section>
   </div>
 
   <!-- Finances : présentes seulement pour le responsable (Gate côté serveur) -->
   @if (d.finance; as f) {
-    <mat-card appearance="outlined" class="finance">
-      <mat-card-header>
-        <mat-icon mat-card-avatar class="avatar">payments</mat-icon>
-        <mat-card-title>Finances</mat-card-title>
-        <mat-card-subtitle>Marge simplifiée = recettes − dépenses</mat-card-subtitle>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="finance-totals">
-          <div>
-            <span class="label">Ce mois-ci</span>
-            <span>Recettes {{ f.month_to_date.revenues | ariary }}</span>
-            <span>Dépenses {{ f.month_to_date.expenses | ariary }}</span>
-            <strong [class.negative]="isNegative(f.month_to_date.margin)"
-              >Marge {{ f.month_to_date.margin | ariary }}</strong
-            >
+    <section class="panel">
+      <header class="panel-header">
+        <div>
+          <h2>Finances</h2>
+          <p>Marge simplifiée = recettes − dépenses</p>
+        </div>
+        <a mat-button routerLink="/finance">
+          Finances
+          <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+        </a>
+      </header>
+
+      <div class="finance">
+        <div class="periods">
+          <div class="period">
+            <span class="eyebrow">Ce mois-ci</span>
+            <dl>
+              <div>
+                <dt><i class="swatch revenue"></i>Recettes</dt>
+                <dd>{{ f.month_to_date.revenues | ariary }}</dd>
+              </div>
+              <div>
+                <dt><i class="swatch expense"></i>Dépenses</dt>
+                <dd>{{ f.month_to_date.expenses | ariary }}</dd>
+              </div>
+              <div class="margin" [class.negative]="isNegative(f.month_to_date.margin)">
+                <dt>Marge</dt>
+                <dd>
+                  <mat-icon>{{
+                    isNegative(f.month_to_date.margin) ? 'trending_down' : 'trending_up'
+                  }}</mat-icon>
+                  {{ f.month_to_date.margin | ariary }}
+                </dd>
+              </div>
+            </dl>
           </div>
-          <div>
-            <span class="label">Depuis le 1er janvier</span>
-            <span>Recettes {{ f.year_to_date.revenues | ariary }}</span>
-            <span>Dépenses {{ f.year_to_date.expenses | ariary }}</span>
-            <strong [class.negative]="isNegative(f.year_to_date.margin)">
-              Marge {{ f.year_to_date.margin | ariary }}
-              @if (f.year_to_date.margin_rate) {
-                ({{ f.year_to_date.margin_rate }} %)
-              }
-            </strong>
+
+          <div class="period">
+            <span class="eyebrow">Depuis le 1er janvier</span>
+            <dl>
+              <div>
+                <dt><i class="swatch revenue"></i>Recettes</dt>
+                <dd>{{ f.year_to_date.revenues | ariary }}</dd>
+              </div>
+              <div>
+                <dt><i class="swatch expense"></i>Dépenses</dt>
+                <dd>{{ f.year_to_date.expenses | ariary }}</dd>
+              </div>
+              <div class="margin" [class.negative]="isNegative(f.year_to_date.margin)">
+                <dt>
+                  Marge
+                  @if (f.year_to_date.margin_rate) {
+                    <small>({{ f.year_to_date.margin_rate }} %)</small>
+                  }
+                </dt>
+                <dd>
+                  <mat-icon>{{
+                    isNegative(f.year_to_date.margin) ? 'trending_down' : 'trending_up'
+                  }}</mat-icon>
+                  {{ f.year_to_date.margin | ariary }}
+                </dd>
+              </div>
+            </dl>
           </div>
         </div>
 
-        <div class="chart" role="img" aria-label="Recettes et dépenses des six derniers mois">
-          @for (m of monthlyBars(); track m.month) {
-            <div class="month">
-              <div class="bars">
-                <div
-                  class="bar revenue"
-                  [style.height.%]="m.revenuesPct"
-                  [matTooltip]="'Recettes : ' + (m.revenues | ariary)"
-                ></div>
-                <div
-                  class="bar expense"
-                  [style.height.%]="m.expensesPct"
-                  [matTooltip]="'Dépenses : ' + (m.expenses | ariary)"
-                ></div>
-              </div>
-              <span class="month-label">{{ m.label }}</span>
-            </div>
-          }
-        </div>
-        <div class="legend">
-          <span><i class="dot revenue"></i> Recettes</span>
-          <span><i class="dot expense"></i> Dépenses</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
+        <app-monthly-chart [months]="f.monthly" />
+      </div>
+    </section>
   }
 }
