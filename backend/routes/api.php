@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\ActivityController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BatchOutputController;
+use App\Http\Controllers\Api\BatchPerformanceController;
 use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FeedDistributionController;
@@ -39,6 +40,10 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(function () {
     Route::apiResource('buildings', BuildingController::class);
     Route::apiResource('productions', ProductionController::class);
+
+    // Avant apiResource : sinon "performance" serait pris pour un {batch}.
+    Route::get('batches/performance', [BatchPerformanceController::class, 'index'])->name('batches.performance.index');
+    Route::get('batches/{batch}/performance', [BatchPerformanceController::class, 'show'])->name('batches.performance.show');
 
     Route::apiResource('batches', BatchController::class);
     Route::post('batches/{batch}/start', [BatchController::class, 'start'])->name('batches.start');
