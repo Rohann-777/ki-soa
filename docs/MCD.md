@@ -54,6 +54,7 @@ erDiagram
     STOCK_MOVEMENTS |o--o| STOCK_MOVEMENTS : "chaîne (previous_hash)"
     FEED_DISTRIBUTIONS ||--|| STOCK_MOVEMENTS : "génère"
     STOCK_MOVEMENTS |o--o| EXPENSES : "justifie (achat)"
+    ACTIVITIES |o--o| EXPENSES : "justifie (coût)"
     BATCH_OUTPUTS |o--o| REVENUES : "justifie (vente)"
 
     FARMS {
@@ -183,6 +184,7 @@ erDiagram
         bigint farm_id FK
         bigint batch_id FK "nullable"
         bigint stock_movement_id FK "nullable, unique"
+        bigint activity_id FK "nullable, unique"
         bigint user_id FK
         string category
         string label
@@ -228,7 +230,10 @@ erDiagram
    signée : `stock_after = stock_before + quantity`.
 4. **Pas de double comptage financier** : la dépense d'aliment naît à l'achat
    (mouvement `entry`), pas à la consommation. Le coût alimentaire d'un lot est
-   calculé (quantités distribuées × prix unitaire).
+   calculé (consommations × prix unitaire scellé sur chaque mouvement).
+   Une activité avec un coût génère une dépense liée (`activity_id`), tenue à jour
+   dans la même transaction ; une vente génère une recette liée (`batch_output_id`).
+   Ces écritures générées ne se modifient qu'à la source.
 5. **Effectif d'un lot** : `current_headcount = initial_headcount − Σ batch_outputs.head_count`.
 6. **Prévision de rupture** (module personnel) :
    - consommation journalière = moyenne des distributions des 14 derniers jours,
