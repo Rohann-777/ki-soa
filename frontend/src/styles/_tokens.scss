@@ -54,6 +54,13 @@
   --kisoa-danger-bg: #ffe2dc;
   --kisoa-danger-accent: #f2665a;
   --kisoa-neutral-bg: #f4eaee;
+  --kisoa-neutral-accent: #9a6b8c;
+
+  // --- Séries des graphiques ---------------------------------------------------
+  // Paire validée (daltonisme, contraste) par scripts/validate_palette.js :
+  // menthe foncée et rose clair se distinguent aussi par la luminosité.
+  --kisoa-series-revenue: #00897b;
+  --kisoa-series-expense: #f58cb4;
 
   // --- Fond de l'application -------------------------------------------------
   --kisoa-app-bg: #fbf4f7;

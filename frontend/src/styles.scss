@@ -59,6 +59,17 @@ html {
       container-shape: 14px,
     )
   );
+  @include mat.menu-overrides(
+    (
+      container-shape: 16px,
+    )
+  );
+  @include mat.tooltip-overrides(
+    (
+      container-color: var(--kisoa-plum-900),
+      container-shape: 8px,
+    )
+  );
 }
 
 body {
@@ -108,6 +119,79 @@ body {
 }
 
 // --- Styles communs de Ki'soa ---------------------------------------------------
+
+// Chaque page entre en fondu léger (la page routée suit le router-outlet).
+app-shell .page > router-outlet + * {
+  display: block;
+  animation: page-enter 350ms var(--kisoa-ease-out) both;
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+// Panneau : carte blanche des écrans (titre, sous-titre, action à droite).
+.panel {
+  box-sizing: border-box;
+  padding: 22px 24px 24px;
+  background: #ffffff;
+  border: 1px solid var(--kisoa-pink-50);
+  border-radius: var(--kisoa-radius-lg);
+  box-shadow: var(--kisoa-shadow-sm);
+}
+
+.panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--kisoa-plum-900);
+  }
+
+  p {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// Petit texte en capitales au-dessus d'un titre ou d'une valeur.
+.eyebrow {
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+// Menus déroulants plus larges (notifications, compte).
+.mat-mdc-menu-panel.wide-menu {
+  width: 380px;
+  max-width: calc(100vw - 32px);
+}
+
+// Infobulles sur plusieurs lignes (graphiques).
+.multiline-tooltip {
+  white-space: pre-line;
+}
+
+// Contenu réservé aux lecteurs d'écran.
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 
 .page-header {
   display: flex;

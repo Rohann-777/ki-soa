@@ -1,56 +1,111 @@
-<mat-sidenav-container class="shell">
+<mat-sidenav-container class="shell" autosize>
   <mat-sidenav
     #drawer
     class="sidenav"
+    [class.collapsed]="collapsed()"
     [mode]="isHandset() ? 'over' : 'side'"
     [opened]="!isHandset()"
     [attr.role]="isHandset() ? 'dialog' : 'navigation'"
   >
-    <div class="brand">
-      <mat-icon>agriculture</mat-icon>
-      <span>Ki'soa</span>
-    </div>
+    <div class="sidenav-inner">
+      <a class="brand" routerLink="/" aria-label="Ki'soa, accueil">
+        <app-brand-logo />
+        <span class="brand-text">
+          <span class="brand-name">Ki'soa</span>
+          <small>Élevage porcin</small>
+        </span>
+      </a>
 
-    <mat-nav-list>
-      @for (item of navItems(); track item.path) {
-        <a
-          mat-list-item
-          [routerLink]="item.path"
-          routerLinkActive
-          [routerLinkActiveOptions]="{ exact: !!item.exact }"
-          #link="routerLinkActive"
-          [activated]="link.isActive"
-          (click)="isHandset() && drawer.close()"
+      <div
+        class="farm"
+        [matTooltip]="farmName()"
+        matTooltipPosition="right"
+        [matTooltipDisabled]="!collapsed()"
+      >
+        <mat-icon>agriculture</mat-icon>
+        <span class="farm-text">
+          <small>{{ auth.isAdmin() ? 'Administration' : 'Exploitation' }}</small>
+          <strong>{{ farmName() }}</strong>
+        </span>
+      </div>
+
+      <nav class="nav" aria-label="Navigation principale">
+        @for (group of navGroups(); track group.label) {
+          <p class="nav-section">
+            <span>{{ group.label }}</span>
+          </p>
+          @for (item of group.items; track item.path) {
+            <a
+              class="nav-link"
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              ariaCurrentWhenActive="page"
+              [routerLinkActiveOptions]="{ exact: !!item.exact }"
+              [matTooltip]="item.label"
+              matTooltipPosition="right"
+              [matTooltipDisabled]="!collapsed()"
+              (click)="isHandset() && drawer.close()"
+            >
+              <mat-icon>{{ item.icon }}</mat-icon>
+              <span class="nav-label">{{ item.label }}</span>
+            </a>
+          }
+        }
+      </nav>
+
+      @if (!isHandset()) {
+        <button
+          type="button"
+          class="collapse-toggle"
+          (click)="toggleCollapsed()"
+          [attr.aria-label]="collapsed() ? 'Déplier le menu' : 'Replier le menu'"
+          [attr.aria-expanded]="!collapsed()"
         >
-          <mat-icon matListItemIcon>{{ item.icon }}</mat-icon>
-          <span matListItemTitle>{{ item.label }}</span>
-        </a>
+          <mat-icon>{{ collapsed() ? 'left_panel_open' : 'left_panel_close' }}</mat-icon>
+          <span class="nav-label">Replier le menu</span>
+        </button>
       }
-    </mat-nav-list>
+    </div>
   </mat-sidenav>
 
   <mat-sidenav-content class="content">
-    <mat-toolbar class="toolbar">
+    <header class="topbar">
       @if (isHandset()) {
-        <button mat-icon-button (click)="drawer.toggle()" aria-label="Ouvrir le menu">
+        <button
+          mat-icon-button
+          class="chip-button"
+          (click)="drawer.toggle()"
+          aria-label="Ouvrir le menu"
+        >
           <mat-icon>menu</mat-icon>
         </button>
       }
 
-      <span class="farm">{{ auth.user()?.farm?.name ?? "Plateforme Ki'soa" }}</span>
+      <div class="greeting">
+        <strong>{{ greeting }}, {{ firstName() }}</strong>
+        <span>{{ today | date: 'EEEE d MMMM y' }}</span>
+      </div>
+
       <span class="spacer"></span>
 
       <app-notification-bell />
 
-      <button mat-button [matMenuTriggerFor]="userMenu" class="user-button">
-        <mat-icon>account_circle</mat-icon>
-        <span class="user-name">{{ auth.user()?.name }}</span>
+      <button type="button" class="account" [matMenuTriggerFor]="userMenu" aria-label="Mon compte">
+        <span class="avatar">{{ initials() }}</span>
+        <span class="account-text">
+          <strong>{{ auth.user()?.name }}</strong>
+          <small>{{ auth.user()?.role?.label }}</small>
+        </span>
+        <mat-icon>expand_more</mat-icon>
       </button>
       <mat-menu #userMenu="matMenu" xPosition="before">
         <div class="user-card">
-          <strong>{{ auth.user()?.name }}</strong>
-          <span>{{ auth.user()?.role?.label }}</span>
-          <span>{{ auth.user()?.email }}</span>
+          <span class="avatar large">{{ initials() }}</span>
+          <span>
+            <strong>{{ auth.user()?.name }}</strong>
+            <small>{{ auth.user()?.email }}</small>
+            <small>{{ auth.user()?.role?.label }} · {{ farmName() }}</small>
+          </span>
         </div>
         <mat-divider />
         <button mat-menu-item (click)="auth.logout()">
@@ -58,7 +113,7 @@
           <span>Se déconnecter</span>
         </button>
       </mat-menu>
-    </mat-toolbar>
+    </header>
 
     <main class="page">
       <router-outlet />
