@@ -5,10 +5,13 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BatchOutputController;
 use App\Http\Controllers\Api\BuildingController;
+use App\Http\Controllers\Api\ExpenseController;
 use App\Http\Controllers\Api\FeedDistributionController;
+use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\InputController;
 use App\Http\Controllers\Api\ProductionController;
 use App\Http\Controllers\Api\RationController;
+use App\Http\Controllers\Api\RevenueController;
 use App\Http\Controllers\Api\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -45,6 +48,11 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(
     Route::apiResource('batches.outputs', BatchOutputController::class)->shallow()->only(['index', 'store', 'destroy']);
 
     Route::apiResource('activities', ActivityController::class);
+
+    // Finances : réservées au responsable (Gate "view-finances" dans les Policies).
+    Route::get('finance/summary', [FinanceController::class, 'summary'])->name('finance.summary');
+    Route::apiResource('expenses', ExpenseController::class);
+    Route::apiResource('revenues', RevenueController::class);
 
     Route::apiResource('inputs', InputController::class);
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
