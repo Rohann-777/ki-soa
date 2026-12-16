@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\FinanceController;
 use App\Http\Controllers\Api\InputController;
 use App\Http\Controllers\Api\NotificationController;
+use App\Http\Controllers\Api\OptionsController;
 use App\Http\Controllers\Api\ProductionController;
 use App\Http\Controllers\Api\RationController;
 use App\Http\Controllers\Api\RevenueController;
@@ -39,6 +40,9 @@ Route::prefix('auth')->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('auth.logout');
     });
 });
+
+// Listes de valeurs (enums) pour l'interface : tout utilisateur connecté.
+Route::get('options', OptionsController::class)->middleware(['auth:sanctum', 'active'])->name('options');
 
 // Notifications : tout utilisateur connecté (y compris l'administrateur).
 Route::middleware(['auth:sanctum', 'active'])->prefix('notifications')->group(function () {

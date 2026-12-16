@@ -43,7 +43,7 @@ class BatchController extends Controller
             ->when($request->integer('production_id'), fn ($q, $id) => $q->where('production_id', $id))
             ->when($request->string('search')->trim()->value(), fn ($q, $search) => $q->where('code', 'like', "%{$search}%"))
             ->orderBy($column, $direction)
-            ->paginate(15)
+            ->paginate(min(max($request->integer('per_page', 15), 1), 100))
             ->withQueryString();
 
         return BatchResource::collection($batches);

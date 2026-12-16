@@ -27,7 +27,7 @@ class InputController extends Controller
             ->when($request->boolean('critical'), fn ($q) => $q->critical())
             ->when($request->has('active'), fn ($q) => $q->where('is_active', $request->boolean('active')))
             ->orderBy('name')
-            ->paginate(15)
+            ->paginate(min(max($request->integer('per_page', 15), 1), 100))
             ->withQueryString();
 
         return InputResource::collection($inputs);

@@ -33,7 +33,7 @@ class BuildingController extends Controller
             ->when($request->query('type'), fn ($query, $type) => $query->where('type', $type))
             ->when($request->query('state'), fn ($query, $state) => $query->where('state', $state))
             ->orderBy('code')
-            ->paginate(15)
+            ->paginate(min(max($request->integer('per_page', 15), 1), 100))
             ->withQueryString();
 
         return BuildingResource::collection($buildings);
