@@ -18,14 +18,15 @@ Projet individuel — Licence 3 SIO, ESMIA, module Framework PHP / Laravel (2026
 |-------------|-------------------------------------------------|
 | `backend/`  | API REST Laravel 13 (authentification Sanctum)  |
 | `frontend/` | Application Angular 22 + Angular Material       |
-| `docs/`     | Modèle de données et documentation technique    |
+| `docs/`     | Modèle de données (MCD)                         |
 
 ## Prérequis
 
 - PHP 8.4 ou plus, extensions `pdo_mysql`, `bcmath`, `mbstring`, `openssl`
+  (et `pdo_sqlite` pour les tests automatisés)
 - Composer 2
 - MySQL 8.0.16 ou plus (les contraintes `CHECK` sont ignorées par les versions antérieures)
-- Node.js 22 ou plus et npm (interface Angular)
+- Node.js 22.22, 24.15 ou plus récent, et npm (exigence d'Angular 22)
 
 ## Installation du backend
 
@@ -75,6 +76,7 @@ En production, le planificateur se lance par une seule entrée cron :
 | Heure | Tâche                    | Rôle                                                    |
 |-------|--------------------------|---------------------------------------------------------|
 | 02:00 | `controle-journal-stock` | Vérifie tous les journaux de stock, alerte si altération |
+| 03:00 | `sanctum:prune-expired`  | Supprime les jetons d'accès expirés depuis plus de 24 h  |
 | 05:00 | `recalcul-previsions`    | Recalcule les prévisions de rupture de tous les aliments |
 
 ## Commandes utiles
@@ -125,6 +127,8 @@ vers une vraie boîte aux lettres.
 - [ ] `FRONTEND_URL` = l'adresse publique de l'interface (seule origine autorisée par CORS)
 - [ ] HTTPS obligatoire (les jetons circulent dans l'en-tête `Authorization`)
 - [ ] `APP_KEY` et `LEDGER_KEY` générées une fois, **sauvegardées hors du serveur**
+- [ ] `MAIL_*` renseignées, dont `MAIL_FROM_ADDRESS` (avec `MAIL_MAILER=log`, les alertes par
+      e-mail ne partent pas : elles sont seulement écrites dans `storage/logs/laravel.log`)
 - [ ] Worker de file supervisé (`php artisan queue:work`, par exemple avec Supervisor)
 - [ ] Entrée cron du planificateur (contrôle du journal, prévisions, purge des jetons expirés)
 - [ ] **Jamais** `--seed` : le jeu de démonstration refuse de toute façon de s'exécuter en production
@@ -132,3 +136,5 @@ vers une vraie boîte aux lettres.
 ## Documentation
 
 - [Modèle de données (MCD)](docs/MCD.md)
+- [Rapport technique (PDF)](Ki'soa%20%E2%80%94%20Rapport%20technique.pdf) : architecture,
+  cryptographie, sécurité, tests
