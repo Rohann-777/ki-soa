@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\InputController;
 use App\Http\Controllers\Api\ProductionController;
+use App\Http\Controllers\Api\RationController;
 use App\Http\Controllers\Api\StockMovementController;
 use Illuminate\Support\Facades\Route;
 
@@ -38,6 +39,7 @@ Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(
     Route::post('batches/{batch}/start', [BatchController::class, 'start'])->name('batches.start');
     Route::post('batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
     Route::post('batches/{batch}/cancel', [BatchController::class, 'cancel'])->name('batches.cancel');
+    Route::apiResource('batches.rations', RationController::class)->shallow()->except(['show']);
 
     Route::apiResource('inputs', InputController::class);
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
