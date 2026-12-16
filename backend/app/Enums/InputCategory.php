@@ -22,4 +22,15 @@ enum InputCategory: string
             self::Consumable => 'Consommable',
         };
     }
+
+    /** Catégorie de la dépense créée lors de l'achat de cet intrant. */
+    public function expenseCategory(): ExpenseCategory
+    {
+        return match ($this) {
+            self::Feed => ExpenseCategory::Feed,
+            self::Medicine, self::Veterinary, self::Disinfectant => ExpenseCategory::Health,
+            self::Fuel => ExpenseCategory::Energy,
+            self::Consumable => ExpenseCategory::Other,
+        };
+    }
 }
