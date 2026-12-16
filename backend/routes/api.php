@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\BatchController;
 use App\Http\Controllers\Api\BuildingController;
 use App\Http\Controllers\Api\FeedDistributionController;
 use App\Http\Controllers\Api\InputController;
@@ -32,6 +33,11 @@ Route::prefix('auth')->group(function () {
 Route::middleware(['auth:sanctum', 'active', 'role:manager,technician'])->group(function () {
     Route::apiResource('buildings', BuildingController::class);
     Route::apiResource('productions', ProductionController::class);
+
+    Route::apiResource('batches', BatchController::class);
+    Route::post('batches/{batch}/start', [BatchController::class, 'start'])->name('batches.start');
+    Route::post('batches/{batch}/complete', [BatchController::class, 'complete'])->name('batches.complete');
+    Route::post('batches/{batch}/cancel', [BatchController::class, 'cancel'])->name('batches.cancel');
 
     Route::apiResource('inputs', InputController::class);
     Route::get('inputs/{input}/movements', [StockMovementController::class, 'index'])->name('inputs.movements.index');
