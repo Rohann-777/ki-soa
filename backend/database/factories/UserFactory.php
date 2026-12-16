@@ -2,12 +2,17 @@
 
 namespace Database\Factories;
 
+use App\Enums\UserRole;
+use App\Models\Farm;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 /**
+ * Par défaut : un technicien actif rattaché à une nouvelle exploitation.
+ * Utiliser ->for($farm) pour le rattacher à une exploitation existante.
+ *
  * @extends Factory<User>
  */
 class UserFactory extends Factory
@@ -25,12 +30,37 @@ class UserFactory extends Factory
     public function definition(): array
     {
         return [
+            'farm_id' => Farm::factory(),
             'name' => fake()->name(),
             'email' => fake()->unique()->safeEmail(),
             'email_verified_at' => now(),
+            'phone' => '+261 3'.fake()->randomElement(['2', '3', '4', '8']).' '.fake()->numerify('## ### ##'),
             'password' => static::$password ??= Hash::make('password'),
+            'role' => UserRole::Technician,
+            'is_active' => true,
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /** Administrateur de la plateforme : rattaché à aucune exploitation. */
+    public function admin(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Admin, 'farm_id' => null]);
+    }
+
+    public function manager(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Manager]);
+    }
+
+    public function technician(): static
+    {
+        return $this->state(fn () => ['role' => UserRole::Technician]);
+    }
+
+    public function inactive(): static
+    {
+        return $this->state(fn () => ['is_active' => false]);
     }
 
     /**

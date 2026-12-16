@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\FarmStatus;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -72,5 +73,18 @@ class User extends Authenticatable
     public function isTechnician(): bool
     {
         return $this->role === UserRole::Technician;
+    }
+
+    /**
+     * Un compte peut utiliser la plateforme s'il est actif et, sauf pour
+     * l'administrateur, si son exploitation est elle-même active.
+     */
+    public function canAccessPlatform(): bool
+    {
+        if (! $this->is_active) {
+            return false;
+        }
+
+        return $this->isAdmin() || $this->farm?->status === FarmStatus::Active;
     }
 }

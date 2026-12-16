@@ -73,6 +73,16 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // Journal de sécurité de Ki'soa : échecs de connexion, accès refusés,
+        // altérations du journal de stock. Conservé 90 jours.
+        'security' => [
+            'driver' => 'daily',
+            'path' => storage_path('logs/security.log'),
+            'level' => 'info',
+            'max_files' => 90,
+            'replace_placeholders' => true,
+        ],
+
         'monthly' => [
             'driver' => 'monthly',
             'path' => storage_path('logs/laravel.log'),
