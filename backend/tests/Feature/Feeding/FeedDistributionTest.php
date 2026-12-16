@@ -69,6 +69,7 @@ class FeedDistributionTest extends TestCase
         $movement = StockMovement::latest('id')->first();
         $this->assertSame(StockMovementType::Consumption, $movement->type);
         $this->assertSame('-45.500', $movement->quantity);
+        $this->assertSame('2600.00', $movement->unit_price);   // valorisée au dernier prix d'achat
         $this->assertSame($this->batch->id, $movement->batch_id);
         $this->assertSame($movement->id, FeedDistribution::sole()->stock_movement_id);
         $this->assertSame($movement->hash, $response->json('data.stock_movement.hash'));

@@ -138,6 +138,9 @@ final class StockService
      * Appelée par un autre service DANS sa transaction, après lockInput() :
      * la consommation et l'enregistrement qui la justifie doivent être
      * validés ou annulés ensemble.
+     *
+     * La consommation est valorisée au dernier prix d'achat connu : ce prix,
+     * scellé avec le mouvement, sert à calculer le coût alimentaire du lot.
      */
     public function consume(Input $lockedInput, string $quantity, User $user, Batch $batch, CarbonInterface $at, string $reason): StockMovement
     {
@@ -147,6 +150,7 @@ final class StockService
 
         return $this->append($lockedInput, StockMovementType::Consumption, '-'.$this->positive($quantity), $user, [
             'batch_id' => $batch->id,
+            'unit_price' => Decimal::normalize($lockedInput->unit_price, 2),
             'reason' => $reason,
         ], $at);
     }
