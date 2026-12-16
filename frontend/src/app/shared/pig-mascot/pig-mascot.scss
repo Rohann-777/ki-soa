@@ -1,0 +1,400 @@
+:host {
+  display: block;
+  width: 200px;
+  aspect-ratio: 240 / 220;
+  --gaze: 0;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+// Chaque partie animée pivote autour de sa propre boîte, pas de l'origine du SVG.
+.figure,
+.ear,
+.face,
+.gaze,
+.blink,
+.arm,
+.heart,
+.tear {
+  transform-box: fill-box;
+}
+
+// --- Couleurs -------------------------------------------------------------------
+
+.ear-outer {
+  fill: #ffb3cb;
+}
+.ear-inner {
+  fill: #ff86ad;
+  opacity: 0.55;
+}
+.tuft {
+  fill: none;
+  stroke: #ff94b8;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+.cheek {
+  fill: #ff6f9c;
+  opacity: 0.3;
+  transition: opacity 300ms ease;
+}
+.pupil {
+  fill: #2e1426;
+}
+.shine {
+  fill: #ffffff;
+}
+.brows path,
+.eyes-happy path,
+.mouth {
+  fill: none;
+  stroke: #2e1426;
+  stroke-linecap: round;
+}
+.brows path {
+  stroke-width: 4;
+}
+.eyes-happy path {
+  stroke-width: 5;
+}
+.mouth {
+  stroke-width: 3.5;
+}
+.tear {
+  fill: #8fd0ff;
+  stroke: #4fa9e6;
+  stroke-width: 0.8;
+}
+.snout {
+  fill: #ff9cbd;
+  stroke: #f0779f;
+  stroke-width: 2;
+}
+.nostril {
+  fill: #b83a6a;
+}
+.mouth-open {
+  fill: #4a2440;
+}
+.tongue {
+  fill: #ff6f9c;
+}
+.limb {
+  fill: url(#kisoa-pig-limb);
+  stroke: #f283aa;
+  stroke-width: 2;
+}
+.hoof {
+  fill: #d9578a;
+}
+.hoof-split {
+  stroke: #9d1955;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.heart {
+  fill: #ef5c94;
+}
+
+// --- Parties visibles selon l'humeur -------------------------------------------
+
+.eyes-open,
+.mouth-smile {
+  transition: opacity 150ms ease;
+}
+
+.eyes-happy,
+.eyes-sad,
+.brows,
+.tear,
+.mouth-sad,
+.mouth-happy,
+.hearts {
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+
+:host(.mood-happy) {
+  .eyes-open,
+  .mouth-smile {
+    opacity: 0;
+  }
+  .eyes-happy,
+  .mouth-happy,
+  .hearts {
+    opacity: 1;
+  }
+}
+
+:host(.mood-sad) {
+  .eyes-open,
+  .mouth-smile {
+    opacity: 0;
+  }
+  .eyes-sad,
+  .brows,
+  .mouth-sad {
+    opacity: 1;
+  }
+}
+
+// Joues plus roses : gêné quand il se cache, ravi quand il réussit.
+:host(.mood-hiding),
+:host(.mood-peeking),
+:host(.mood-happy) {
+  .cheek {
+    opacity: 0.65;
+  }
+}
+
+// --- Regard : le visage et les yeux suivent l'e-mail ---------------------------
+
+.face {
+  transition: transform 300ms var(--kisoa-ease-out);
+}
+.gaze {
+  transition: transform 250ms var(--kisoa-ease-out);
+}
+
+:host(.mood-watching) {
+  .face {
+    transform: translateX(calc(var(--gaze) * 4px));
+  }
+  .gaze {
+    transform: translateX(calc(var(--gaze) * 5px));
+  }
+}
+
+:host(.mood-sad) .face {
+  transform: translateY(4px);
+}
+
+// Clignement des yeux, au repos ou en lisant l'e-mail.
+.blink {
+  transform-origin: center;
+}
+:host(.mood-idle),
+:host(.mood-watching) {
+  .blink {
+    animation: blink 4.8s infinite;
+  }
+}
+
+// --- Oreilles -------------------------------------------------------------------
+
+.ear {
+  transform-origin: 70% 95%;
+  transition: transform 450ms var(--kisoa-ease-spring);
+}
+:host(.mood-idle) .ear {
+  animation: ear-twitch 7s ease-in-out infinite;
+}
+:host(.mood-hiding),
+:host(.mood-peeking) {
+  .ear {
+    transform: rotate(-8deg);
+  }
+}
+:host(.mood-sad) .ear {
+  transform: rotate(-30deg);
+}
+:host(.mood-happy) .ear {
+  animation: ear-flap 400ms ease-in-out infinite alternate;
+}
+
+// --- Pattes : elles pivotent autour de leur extrémité (le sabot) ---------------
+
+.arm {
+  transform-origin: 50% 0;
+  transition: transform 500ms var(--kisoa-ease-spring);
+}
+:host(.mood-hiding),
+:host(.mood-peeking) {
+  .arm-left {
+    transform: translate(9px, -100px) rotate(18deg);
+  }
+}
+:host(.mood-hiding) .arm-right {
+  transform: translate(-9px, -100px) rotate(-18deg);
+}
+// Patte droite abaissée : l'œil droit regarde le mot de passe affiché.
+:host(.mood-peeking) .arm-right {
+  transform: translate(-4px, -58px) rotate(-30deg);
+}
+:host(.mood-happy) {
+  .arm-left {
+    animation: cheer-left 500ms ease-in-out infinite alternate;
+  }
+  .arm-right {
+    animation: cheer-right 500ms ease-in-out 250ms infinite alternate;
+  }
+}
+
+// --- Corps entier, larme, cœurs --------------------------------------------------
+
+.figure {
+  transform-origin: 50% 60%;
+}
+:host(.mood-idle) .figure {
+  animation: breathe 4s ease-in-out infinite;
+}
+:host(.mood-happy) .figure {
+  animation: hop 600ms var(--kisoa-ease-out) 3;
+}
+:host(.mood-sad) .figure {
+  animation: shake 500ms ease-in-out;
+}
+
+.tear {
+  transform-origin: 50% 0;
+}
+:host(.mood-sad) .tear {
+  animation: tear-fall 1.8s ease-in 300ms infinite;
+}
+
+.heart {
+  transform-origin: center;
+}
+:host(.mood-happy) {
+  .heart {
+    animation: float-heart 1.5s ease-out infinite;
+  }
+  .heart-2 {
+    animation-delay: 350ms;
+  }
+  .heart-3 {
+    animation-delay: 700ms;
+  }
+}
+
+// --- Images clés -----------------------------------------------------------------
+
+@keyframes blink {
+  0%,
+  93%,
+  100% {
+    transform: scaleY(1);
+  }
+  96% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes ear-twitch {
+  0%,
+  88%,
+  100% {
+    transform: rotate(0);
+  }
+  91% {
+    transform: rotate(-10deg);
+  }
+  94% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes ear-flap {
+  from {
+    transform: rotate(-12deg);
+  }
+  to {
+    transform: rotate(8deg);
+  }
+}
+
+@keyframes cheer-left {
+  from {
+    transform: translate(-8px, -26px) rotate(-6deg);
+  }
+  to {
+    transform: translate(-12px, -44px) rotate(-16deg);
+  }
+}
+
+@keyframes cheer-right {
+  from {
+    transform: translate(8px, -26px) rotate(6deg);
+  }
+  to {
+    transform: translate(12px, -44px) rotate(16deg);
+  }
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.012, 0.994);
+  }
+}
+
+@keyframes hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-14px);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-7px);
+  }
+  40% {
+    transform: translateX(7px);
+  }
+  60% {
+    transform: translateX(-5px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes tear-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.6);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+}
+
+@keyframes float-heart {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.3);
+  }
+  25% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-28px) scale(1.15);
+  }
+}

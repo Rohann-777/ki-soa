@@ -1,0 +1,77 @@
+// Charte graphique de Ki'soa : variables CSS partagées par tous les écrans.
+//
+// Palette
+// - Rose (marque) : dégradé du rose clair au rose profond, comme le cochon.
+// - Prune : texte fort et fonds sombres ; prolonge le rose vers le foncé.
+// - Menthe : complémentaire du rose (opposé sur le cercle chromatique),
+//   réservée à ce qui va bien (stock sain, succès).
+// - Abricot : avertissements (commander bientôt).
+// - Rouge : erreurs et ruptures ; plus orangé que le rose pour ne pas s'y confondre.
+//
+// Les dégradés portant du texte blanc (boutons, bandeau) restent assez foncés
+// pour un contraste d'au moins 4,5:1 (WCAG AA).
+
+:root {
+  // --- Rose de marque -------------------------------------------------------
+  --kisoa-pink-50: #fff4f7;
+  --kisoa-pink-100: #ffe4ec;
+  --kisoa-pink-200: #ffcadb;
+  --kisoa-pink-300: #ffb1c8;
+  --kisoa-pink-400: #ff84ae;
+  --kisoa-pink-500: #ef5c94;
+  --kisoa-pink-600: #ce427a;
+  --kisoa-pink-700: #ad2862;
+  --kisoa-pink-800: #8d054a;
+
+  --kisoa-plum-900: #2e1426;
+  --kisoa-plum-700: #4a2440;
+  --kisoa-plum-500: #6b5a5e;
+
+  // --- Dégradés --------------------------------------------------------------
+  // Décor (formes, icônes, barres de progression) : rose vif.
+  --kisoa-gradient: linear-gradient(135deg, #ff84ae 0%, #ef5c94 50%, #ce427a 100%);
+  // Boutons principaux : texte blanc lisible sur toute la largeur.
+  --kisoa-gradient-strong: linear-gradient(135deg, #ce427a 0%, #ad2862 55%, #8d054a 100%);
+  // Bandeau de la page de connexion : du rose vers la prune.
+  --kisoa-gradient-hero: linear-gradient(
+    155deg,
+    #ef5c94 0%,
+    #ce427a 42%,
+    #8d054a 78%,
+    #4a2440 100%
+  );
+  // Fonds doux (survol, zones mises en avant).
+  --kisoa-gradient-soft: linear-gradient(135deg, #fff4f7 0%, #ffe4ec 100%);
+
+  // --- Couleurs de sens ------------------------------------------------------
+  --kisoa-success: #00715a;
+  --kisoa-success-bg: #d9f6ec;
+  --kisoa-success-accent: #2fb594;
+  --kisoa-warning: #8f4a00;
+  --kisoa-warning-bg: #ffe9d2;
+  --kisoa-warning-accent: #ffa25c;
+  --kisoa-danger: #b3261e;
+  --kisoa-danger-bg: #ffe2dc;
+  --kisoa-danger-accent: #f2665a;
+  --kisoa-neutral-bg: #f4eaee;
+
+  // --- Fond de l'application -------------------------------------------------
+  --kisoa-app-bg: #fbf4f7;
+
+  // --- Formes, ombres, mouvements --------------------------------------------
+  --kisoa-radius-sm: 10px;
+  --kisoa-radius: 16px;
+  --kisoa-radius-lg: 24px;
+  --kisoa-radius-xl: 32px;
+
+  --kisoa-shadow-sm: 0 1px 2px rgb(46 20 38 / 6%), 0 4px 12px -4px rgb(206 66 122 / 14%);
+  --kisoa-shadow: 0 2px 6px rgb(46 20 38 / 5%), 0 16px 40px -16px rgb(206 66 122 / 32%);
+  --kisoa-shadow-lg: 0 30px 80px -24px rgb(141 5 74 / 42%);
+
+  --kisoa-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --kisoa-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  // --- Polices ---------------------------------------------------------------
+  --kisoa-font: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --kisoa-font-display: 'Fredoka', 'Plus Jakarta Sans', system-ui, sans-serif;
+}

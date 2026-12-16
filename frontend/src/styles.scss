@@ -1,44 +1,113 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
 @use '@angular/material' as mat;
+@use './styles/theme-colors' as palettes;
+@use './styles/tokens';
+
+// --- Thème Angular Material ----------------------------------------------------
+// Palettes générées par `ng generate @angular/material:theme-color` à partir du
+// rose de marque (#E8578F, primaire) et de la menthe (#2FB594, tertiaire) :
+// voir src/styles/_theme-colors.scss.
 
 html {
   height: 100%;
+  color-scheme: light;
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
-        tertiary: mat.$orange-palette,
+        theme-type: light,
+        primary: palettes.$primary-palette,
+        tertiary: palettes.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'Plus Jakarta Sans',
+        brand-family: 'Plus Jakarta Sans',
+      ),
       density: 0,
+    )
+  );
+
+  // Cartes et tableaux en blanc pur : ils se détachent du fond rosé.
+  @include mat.theme-overrides(
+    (
+      surface: #ffffff,
+    )
+  );
+
+  // Formes plus douces que les valeurs par défaut de Material 3.
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--kisoa-radius-lg),
+      outlined-outline-color: var(--kisoa-pink-100),
+      elevated-container-shape: var(--kisoa-radius-lg),
+      filled-container-shape: var(--kisoa-radius-lg),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: 14px,
+      outlined-outline-color: #e6d3da,
+      outlined-hover-outline-color: var(--kisoa-pink-400),
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-shape: var(--kisoa-radius-xl),
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: 14px,
     )
   );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
   height: 100%;
+  background: var(--kisoa-app-bg);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-/* You can add global styles to this file, and also import other style files */
 
-// --- Styles communs de Ki'soa ---------------------------------------------
+::selection {
+  background: var(--kisoa-pink-200);
+  color: var(--kisoa-plum-900);
+}
+
+// Barres de défilement discrètes, teintées de rose.
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--kisoa-pink-300) transparent;
+}
+
+:focus-visible {
+  outline-color: var(--kisoa-pink-600);
+}
+
+// --- Boutons principaux : dégradé rose ----------------------------------------
+// Le dégradé passe par background-image : la couleur de fond de Material reste
+// en dessous (même teinte) et sert de repli.
+
+.mat-mdc-unelevated-button:not(:disabled) {
+  background-image: var(--kisoa-gradient-strong);
+  box-shadow: 0 6px 16px -6px rgb(173 40 98 / 55%);
+  transition:
+    box-shadow 200ms var(--kisoa-ease-out),
+    transform 200ms var(--kisoa-ease-out);
+
+  &:hover {
+    box-shadow: 0 10px 22px -8px rgb(173 40 98 / 65%);
+    transform: translateY(-1px);
+  }
+
+  &:active {
+    transform: translateY(0);
+  }
+}
+
+// --- Styles communs de Ki'soa ---------------------------------------------------
 
 .page-header {
   display: flex;
@@ -51,6 +120,9 @@ body {
   h1 {
     margin: 0;
     font: var(--mat-sys-headline-small);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--kisoa-plum-900);
   }
 
   .subtitle {
@@ -61,52 +133,65 @@ body {
 
 .error-card {
   margin-bottom: 16px;
-  color: var(--mat-sys-on-error-container);
-  background: var(--mat-sys-error-container);
+  color: var(--kisoa-danger);
+  background: var(--kisoa-danger-bg);
 }
 
-// Messages (snackbar) : succès en vert, erreur en rouge.
+// Messages (snackbar) : succès en menthe, erreur en rouge.
 .snack-success {
-  --mat-snack-bar-container-color: var(--mat-sys-primary);
-  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-primary);
-  --mat-snack-bar-button-color: var(--mat-sys-on-primary);
+  --mat-snack-bar-container-color: var(--kisoa-success);
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
 }
 
 .snack-error {
-  --mat-snack-bar-container-color: var(--mat-sys-error);
-  --mat-snack-bar-supporting-text-color: var(--mat-sys-on-error);
-  --mat-snack-bar-button-color: var(--mat-sys-on-error);
+  --mat-snack-bar-container-color: var(--kisoa-danger);
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffffff;
 }
 
 // Étiquettes de statut (lots, prévisions, origines…).
 .tag {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
   font: var(--mat-sys-label-medium);
+  font-weight: 600;
   white-space: nowrap;
-  background: var(--mat-sys-surface-container-high);
-  color: var(--mat-sys-on-surface-variant);
+  background: var(--kisoa-neutral-bg);
+  color: var(--kisoa-plum-500);
+
+  // Pastille de couleur devant le libellé : le sens ne repose pas que sur le fond.
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.8;
+  }
 
   &.planned,
   &.order_soon {
-    background: var(--mat-sys-tertiary-container);
-    color: var(--mat-sys-on-tertiary-container);
+    background: var(--kisoa-warning-bg);
+    color: var(--kisoa-warning);
   }
 
   &.active,
   &.ok,
   &.intact {
-    background: var(--mat-sys-primary-container);
-    color: var(--mat-sys-on-primary-container);
+    background: var(--kisoa-success-bg);
+    color: var(--kisoa-success);
   }
 
   &.cancelled,
   &.order_now,
   &.critical,
   &.altered {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    background: var(--kisoa-danger-bg);
+    color: var(--kisoa-danger);
   }
 }
 
@@ -134,6 +219,7 @@ table.full {
 .num {
   text-align: right !important;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
 .muted {
@@ -141,11 +227,11 @@ table.full {
 }
 
 .positive {
-  color: var(--mat-sys-primary);
+  color: var(--kisoa-success);
 }
 
 .negative {
-  color: var(--mat-sys-error);
+  color: var(--kisoa-danger);
 }
 
 // Formulaires dans les boîtes de dialogue.
@@ -180,4 +266,15 @@ table.full {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
   --mat-tooltip-supporting-text-size: 11px;
   max-width: none !important;
+}
+
+// Mouvements réduits : le système de l'utilisateur le demande.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
 }

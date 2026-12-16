@@ -1,0 +1,115 @@
+<!--
+  Repère : 240 × 220. Le bas du dessin (y = 220) est posé sur le bord
+  supérieur de la carte de connexion : seules les pointes des pattes dépassent
+  au repos ; elles montent devant les yeux quand le cochon se cache.
+-->
+<svg viewBox="0 0 240 220" focusable="false">
+  <defs>
+    <radialGradient id="kisoa-pig-skin" cx="0.4" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffe4ec" />
+      <stop offset="0.55" stop-color="#ffc7d8" />
+      <stop offset="1" stop-color="#ffa6c3" />
+    </radialGradient>
+    <linearGradient id="kisoa-pig-limb" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc7d8" />
+      <stop offset="1" stop-color="#ff9fbf" />
+    </linearGradient>
+  </defs>
+
+  <!-- Cœurs de joie -->
+  <g class="hearts">
+    <g transform="translate(36 72)">
+      <path class="heart" d="M0 5C0 0-8-2-8 4C-8 9-1 12 0 15C1 12 8 9 8 4C8-2 0 0 0 5Z" />
+    </g>
+    <g transform="translate(206 64)">
+      <path class="heart heart-2" d="M0 5C0 0-8-2-8 4C-8 9-1 12 0 15C1 12 8 9 8 4C8-2 0 0 0 5Z" />
+    </g>
+    <g transform="translate(176 22) scale(0.8)">
+      <path class="heart heart-3" d="M0 5C0 0-8-2-8 4C-8 9-1 12 0 15C1 12 8 9 8 4C8-2 0 0 0 5Z" />
+    </g>
+  </g>
+
+  <g class="figure">
+    <!-- Épaules -->
+    <ellipse cx="120" cy="236" rx="76" ry="48" class="limb" />
+
+    <!-- Oreilles : la droite est la gauche vue dans un miroir. -->
+    <g class="ear">
+      <path class="ear-outer" d="M66 94C46 72 42 40 56 20C80 28 100 50 106 76Z" />
+      <path class="ear-inner" d="M70 84C58 68 55 48 61 34C76 42 88 56 93 72Z" />
+    </g>
+    <g transform="translate(240 0) scale(-1 1)">
+      <g class="ear">
+        <path class="ear-outer" d="M66 94C46 72 42 40 56 20C80 28 100 50 106 76Z" />
+        <path class="ear-inner" d="M70 84C58 68 55 48 61 34C76 42 88 56 93 72Z" />
+      </g>
+    </g>
+
+    <!-- Tête -->
+    <ellipse cx="120" cy="122" rx="84" ry="74" fill="url(#kisoa-pig-skin)" />
+    <path class="tuft" d="M108 56Q112 42 120 52Q126 40 132 54" />
+
+    <g class="face">
+      <ellipse class="cheek" cx="68" cy="144" rx="15" ry="9" />
+      <ellipse class="cheek" cx="172" cy="144" rx="15" ry="9" />
+
+      <!-- Sourcils (tristesse) : l'extrémité intérieure remonte. -->
+      <g class="brows">
+        <path d="M74 96L100 87" />
+        <path d="M166 96L140 87" />
+      </g>
+
+      <!-- Yeux ouverts : suivent l'e-mail (gaze) et clignent (blink). -->
+      <g class="eyes-open">
+        <g class="gaze">
+          <g class="blink">
+            <ellipse class="pupil" cx="88" cy="110" rx="9.5" ry="12" />
+            <ellipse class="pupil" cx="152" cy="110" rx="9.5" ry="12" />
+            <circle class="shine" cx="84.5" cy="105" r="3.6" />
+            <circle class="shine" cx="148.5" cy="105" r="3.6" />
+          </g>
+        </g>
+      </g>
+
+      <!-- Yeux rieurs (joie) -->
+      <g class="eyes-happy">
+        <path d="M77 114Q88 99 99 114" />
+        <path d="M141 114Q152 99 163 114" />
+      </g>
+
+      <!-- Yeux tristes et larme -->
+      <g class="eyes-sad">
+        <ellipse class="pupil" cx="88" cy="114" rx="8" ry="9" />
+        <ellipse class="pupil" cx="152" cy="114" rx="8" ry="9" />
+        <circle class="shine" cx="85.5" cy="110.5" r="2.8" />
+        <circle class="shine" cx="149.5" cy="110.5" r="2.8" />
+      </g>
+      <path class="tear" d="M84 126C80 133 80 138 84 139C88 138 88 133 84 126Z" />
+
+      <!-- Groin -->
+      <ellipse class="snout" cx="120" cy="148" rx="31" ry="22" />
+      <ellipse class="nostril" cx="109" cy="148" rx="5" ry="8" />
+      <ellipse class="nostril" cx="131" cy="148" rx="5" ry="8" />
+
+      <!-- Bouches : sourire, moue, rire -->
+      <path class="mouth mouth-smile" d="M107 178Q120 188 133 178" />
+      <path class="mouth mouth-sad" d="M108 186Q120 176 132 186" />
+      <g class="mouth-happy">
+        <path class="mouth-open" d="M103 175Q120 202 137 175Z" />
+        <path class="tongue" d="M110 183.5Q120 176 130 183.5Q125 188 120 188Q115 188 110 183.5Z" />
+      </g>
+    </g>
+
+    <!-- Pattes : dessinées en dernier pour passer devant les yeux. -->
+    <g class="arm arm-left">
+      <rect class="limb" x="56" y="188" width="46" height="132" rx="23" />
+      <path class="hoof" d="M56 211A23 23 0 0 1 102 211Z" />
+      <path class="hoof-split" d="M79 190V205" />
+    </g>
+    <g class="arm arm-right">
+      <rect class="limb" x="138" y="188" width="46" height="132" rx="23" />
+      <path class="hoof" d="M138 211A23 23 0 0 1 184 211Z" />
+      <path class="hoof-split" d="M161 190V205" />
+    </g>
+  </g>
+</svg>

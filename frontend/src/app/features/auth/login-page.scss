@@ -1,59 +1,432 @@
-.login {
+:host {
+  display: block;
   min-height: 100%;
+}
+
+.login {
+  min-height: 100dvh;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: minmax(380px, 5fr) 7fr;
+  gap: 16px;
+  padding: 16px;
+  background:
+    radial-gradient(circle at 88% 8%, var(--kisoa-pink-100) 0, transparent 38%),
+    radial-gradient(circle at 65% 100%, #ffeef3 0, transparent 34%), var(--kisoa-app-bg);
+}
+
+// --- Bandeau de présentation -----------------------------------------------------
+
+.hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--kisoa-radius-xl);
+  background: var(--kisoa-gradient-hero);
+  color: #ffffff;
+  box-shadow: var(--kisoa-shadow-lg);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 40px 44px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  --brand-logo-size: 46px;
+
+  app-brand-logo {
+    background: rgb(255 255 255 / 18%);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 35%);
+  }
+}
+
+.brand-name {
+  font-family: var(--kisoa-font-display);
+  font-size: 30px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.pitch {
+  h1 {
+    margin: 0 0 16px;
+    font-family: var(--kisoa-font-display);
+    font-weight: 600;
+    font-size: clamp(30px, 3.1vw, 44px);
+    line-height: 1.12;
+  }
+
+  p {
+    max-width: 440px;
+    margin: 0;
+    font-size: 16px;
+    line-height: 1.6;
+    opacity: 0.92;
+  }
+}
+
+.features {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: var(--kisoa-radius);
+    background: rgb(255 255 255 / 12%);
+    border: 1px solid rgb(255 255 255 / 22%);
+    backdrop-filter: blur(8px);
+    font-size: 13.5px;
+    line-height: 1.45;
+  }
+
+  strong {
+    display: block;
+    font-size: 15px;
+  }
+}
+
+.feature-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--kisoa-pink-700);
+}
+
+.hero-footer {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+// Bulles décoratives qui dérivent lentement.
+.bubbles {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bubble {
+  fill: #ffffff;
+  opacity: 0.08;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: drift 14s ease-in-out infinite alternate;
+}
+.b2 {
+  animation-duration: 18s;
+}
+.b3 {
+  opacity: 0.12;
+  animation-duration: 11s;
+}
+.b4 {
+  opacity: 0.18;
+  animation-duration: 9s;
+}
+
+// --- Formulaire ---------------------------------------------------------------------
+
+.panel {
+  display: grid;
+  place-items: center;
+  padding: 24px 8px;
+}
+
+.auth {
+  width: 100%;
+  max-width: 420px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 24px 16px;
-  box-sizing: border-box;
-  background: var(--mat-sys-surface-container-low);
 }
 
-.login-card {
+// Le cochon passe derrière la carte : il regarde par-dessus son bord.
+.pig {
+  width: 184px;
+  margin-bottom: -8px;
+}
+
+.card {
+  position: relative;
+  z-index: 1;
   width: 100%;
-  max-width: 400px;
-  overflow: hidden;
-}
+  box-sizing: border-box;
+  padding: 32px 32px 28px;
+  background: #ffffff;
+  border: 1px solid var(--kisoa-pink-100);
+  border-radius: 28px;
+  box-shadow: var(--kisoa-shadow);
 
-.brand-icon {
-  display: grid;
-  place-items: center;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
+  &.shake {
+    animation: shake 450ms ease-in-out;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--kisoa-font-display);
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--kisoa-plum-900);
+  }
+
+  header p {
+    margin: 4px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+  }
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
+  gap: 6px;
+  margin-top: 24px;
+}
+
+mat-form-field mat-icon[matPrefix] {
+  margin: 0 4px 0 12px;
+  color: var(--kisoa-pink-600);
+}
+
+.notice,
+.error {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-weight: 500;
+
+  mat-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
 }
 
 .notice {
   margin: 16px 0 0;
-  color: var(--mat-sys-on-surface-variant);
+  background: var(--kisoa-warning-bg);
+  color: var(--kisoa-warning);
 }
 
 .error {
   margin: 0 0 12px;
-  color: var(--mat-sys-error);
+  background: var(--kisoa-danger-bg);
+  color: var(--kisoa-danger);
+  animation: pop 300ms var(--kisoa-ease-spring);
 }
+
+.submit {
+  height: 52px;
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 700;
+
+  mat-progress-spinner {
+    --mat-progress-spinner-active-indicator-color: currentColor;
+  }
+
+  .submit-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  mat-icon {
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+  }
+
+  &.success:not(:disabled) {
+    background-image: linear-gradient(135deg, #2fb594 0%, #00715a 100%);
+    box-shadow: 0 6px 16px -6px rgb(0 113 90 / 55%);
+  }
+}
+
+// --- Comptes de démonstration ------------------------------------------------------
 
 .demo {
   width: 100%;
-  max-width: 400px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
+  margin-top: 22px;
 
-  h2 {
+  h3 {
     margin: 0;
-    font: var(--mat-sys-title-small);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--kisoa-plum-500);
   }
 
   p {
-    margin: 0 0 4px;
+    margin: 2px 0 10px;
+    font-size: 13px;
     color: var(--mat-sys-on-surface-variant);
+  }
+
+  code {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--kisoa-pink-100);
+    color: var(--kisoa-pink-800);
+  }
+}
+
+.demo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.demo-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--kisoa-pink-100);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 70%);
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 200ms var(--kisoa-ease-out),
+    box-shadow 200ms var(--kisoa-ease-out),
+    border-color 200ms;
+
+  &:hover {
+    transform: translateY(-1px);
+    border-color: var(--kisoa-pink-300);
+    background: #ffffff;
+    box-shadow: var(--kisoa-shadow-sm);
+  }
+}
+
+.avatar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--kisoa-gradient);
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  strong {
+    font-size: 13.5px;
+  }
+
+  small {
+    overflow: hidden;
+    font-size: 12px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+// --- Écrans étroits : bandeau réduit au-dessus du formulaire ----------------------
+
+@media (max-width: 959px) {
+  .login {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+
+  .hero-content {
+    gap: 16px;
+    padding: 24px;
+  }
+
+  .features,
+  .hero-footer {
+    display: none;
+  }
+
+  .pitch h1 {
+    font-size: 24px;
+  }
+
+  .pitch p {
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 24px 20px 20px;
+  }
+
+  .demo-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+// --- Images clés ---------------------------------------------------------------------
+
+@keyframes drift {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-18px, 22px) scale(1.06);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-6px);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+  75% {
+    transform: translateX(-3px);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
   }
 }

@@ -1,74 +1,173 @@
 <main class="login">
-  <mat-card class="login-card" appearance="outlined">
-    @if (loading()) {
-      <mat-progress-bar mode="indeterminate" />
-    }
+  <!-- Bandeau de présentation (masqué en partie sur mobile) -->
+  <section class="hero">
+    <div class="hero-content">
+      <div class="brand">
+        <app-brand-logo />
+        <span class="brand-name">Ki'soa</span>
+      </div>
 
-    <mat-card-header>
-      <mat-icon mat-card-avatar class="brand-icon">agriculture</mat-icon>
-      <mat-card-title>Ki'soa</mat-card-title>
-      <mat-card-subtitle>Gestion d'élevage porcin</mat-card-subtitle>
-    </mat-card-header>
+      <div class="pitch">
+        <h1>Nourrir chaque lot,<br />sans jamais manquer d'aliment.</h1>
+        <p>
+          Stocks, distributions et prévisions de rupture réunis pour piloter l'alimentation de votre
+          élevage porcin.
+        </p>
+      </div>
 
-    <mat-card-content>
-      @if (expired()) {
-        <p class="notice">Votre session a expiré : reconnectez-vous.</p>
-      }
+      <ul class="features">
+        <li>
+          <span class="feature-icon"><mat-icon>lock</mat-icon></span>
+          <span>
+            <strong>Stock jamais négatif</strong>
+            Chaque distribution est vérifiée sous verrou.
+          </span>
+        </li>
+        <li>
+          <span class="feature-icon"><mat-icon>event_upcoming</mat-icon></span>
+          <span>
+            <strong>Prévision de rupture</strong>
+            Date limite de commande et quantité à commander.
+          </span>
+        </li>
+        <li>
+          <span class="feature-icon"><mat-icon>verified_user</mat-icon></span>
+          <span>
+            <strong>Journal scellé</strong>
+            Chaque mouvement de stock signé en HMAC-SHA256.
+          </span>
+        </li>
+      </ul>
 
-      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-        <mat-form-field appearance="outline">
-          <mat-label>Adresse e-mail</mat-label>
-          <input matInput type="email" formControlName="email" autocomplete="username" />
-          <mat-icon matSuffix>mail</mat-icon>
-          @if (form.controls.email.hasError('email')) {
-            <mat-error>Adresse e-mail invalide.</mat-error>
-          } @else if (form.controls.email.hasError('required')) {
-            <mat-error>L'adresse e-mail est obligatoire.</mat-error>
-          }
-        </mat-form-field>
+      <p class="hero-footer">Projet L3 SIO · ESMIA 2026</p>
+    </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Mot de passe</mat-label>
-          <input
-            matInput
-            [type]="hidePassword() ? 'password' : 'text'"
-            formControlName="password"
-            autocomplete="current-password"
-          />
-          <button
-            mat-icon-button
-            matSuffix
-            type="button"
-            (click)="hidePassword.set(!hidePassword())"
-            [attr.aria-label]="
-              hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'
-            "
-          >
-            <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
-          </button>
-          @if (form.controls.password.hasError('required')) {
-            <mat-error>Le mot de passe est obligatoire.</mat-error>
-          }
-        </mat-form-field>
+    <svg
+      class="bubbles"
+      viewBox="0 0 400 600"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <circle class="bubble b1" cx="340" cy="90" r="90" />
+      <circle class="bubble b2" cx="60" cy="520" r="120" />
+      <circle class="bubble b3" cx="330" cy="470" r="46" />
+      <circle class="bubble b4" cx="90" cy="160" r="22" />
+    </svg>
+  </section>
 
-        @if (error()) {
-          <p class="error" role="alert">{{ error() }}</p>
+  <!-- Formulaire -->
+  <section class="panel">
+    <div class="auth">
+      <app-pig-mascot class="pig" [mood]="mood()" [gaze]="gaze()" />
+
+      <div class="card" [class.shake]="outcome() === 'failed'">
+        <header>
+          <h2>Bon retour !</h2>
+          <p>Connectez-vous pour suivre votre élevage.</p>
+        </header>
+
+        @if (expired()) {
+          <p class="notice">
+            <mat-icon>schedule</mat-icon>Votre session a expiré : reconnectez-vous.
+          </p>
         }
 
-        <button mat-flat-button type="submit" [disabled]="loading()">Se connecter</button>
-      </form>
-    </mat-card-content>
-  </mat-card>
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+          <mat-form-field appearance="outline">
+            <mat-label>Adresse e-mail</mat-label>
+            <mat-icon matPrefix>mail</mat-icon>
+            <input
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="username"
+              (focus)="focus.set('email')"
+              (blur)="focus.set(null)"
+            />
+            @if (form.controls.email.hasError('email')) {
+              <mat-error>Adresse e-mail invalide.</mat-error>
+            } @else if (form.controls.email.hasError('required')) {
+              <mat-error>L'adresse e-mail est obligatoire.</mat-error>
+            }
+          </mat-form-field>
 
-  @if (demoAccounts.length) {
-    <section class="demo">
-      <h2>Comptes de démonstration</h2>
-      <p>Mot de passe commun : <code>Kisoa2026!</code></p>
-      @for (account of demoAccounts; track account.email) {
-        <button mat-stroked-button type="button" (click)="fillDemo(account.email)">
-          {{ account.label }}
-        </button>
+          <mat-form-field appearance="outline">
+            <mat-label>Mot de passe</mat-label>
+            <mat-icon matPrefix>lock</mat-icon>
+            <input
+              matInput
+              [type]="hidePassword() ? 'password' : 'text'"
+              formControlName="password"
+              autocomplete="current-password"
+              (focus)="focus.set('password')"
+              (blur)="focus.set(null)"
+            />
+            <!-- Le bouton compte comme le champ : le cochon reste caché pendant le clic. -->
+            <button
+              mat-icon-button
+              matSuffix
+              type="button"
+              (click)="hidePassword.set(!hidePassword())"
+              (focus)="focus.set('password')"
+              (blur)="focus.set(null)"
+              [attr.aria-label]="
+                hidePassword() ? 'Afficher le mot de passe' : 'Masquer le mot de passe'
+              "
+            >
+              <mat-icon>{{ hidePassword() ? 'visibility' : 'visibility_off' }}</mat-icon>
+            </button>
+            @if (form.controls.password.hasError('required')) {
+              <mat-error>Le mot de passe est obligatoire.</mat-error>
+            }
+          </mat-form-field>
+
+          @if (error()) {
+            <p class="error" role="alert">
+              <mat-icon>sentiment_dissatisfied</mat-icon>{{ error() }}
+            </p>
+          }
+
+          <button
+            mat-flat-button
+            type="submit"
+            class="submit"
+            [class.success]="outcome() === 'succeeded'"
+            [attr.aria-busy]="loading()"
+          >
+            <span class="submit-label">
+              @if (outcome() === 'succeeded') {
+                <mat-icon>favorite</mat-icon>
+                Bienvenue, {{ welcomeName() }} !
+              } @else if (loading()) {
+                <mat-progress-spinner mode="indeterminate" diameter="20" />
+                Connexion…
+              } @else {
+                Se connecter
+                <mat-icon>arrow_forward</mat-icon>
+              }
+            </span>
+          </button>
+        </form>
+      </div>
+
+      @if (demoAccounts.length) {
+        <section class="demo" aria-labelledby="demo-title">
+          <h3 id="demo-title">Comptes de démonstration</h3>
+          <p>Mot de passe commun : <code>Kisoa2026!</code></p>
+          <div class="demo-grid">
+            @for (account of demoAccounts; track account.email) {
+              <button type="button" class="demo-account" (click)="fillDemo(account.email)">
+                <span class="avatar">{{ account.name[0] }}</span>
+                <span class="who">
+                  <strong>{{ account.name }}</strong>
+                  <small>{{ account.role }} · {{ account.farm }}</small>
+                </span>
+              </button>
+            }
+          </div>
+        </section>
       }
-    </section>
-  }
+    </div>
+  </section>
 </main>
