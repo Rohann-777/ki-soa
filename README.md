@@ -70,9 +70,38 @@ En production, le planificateur se lance par une seule entrée cron :
 | `php artisan demo:concurrence`    | Démontre deux distributions simultanées des derniers sacs (MySQL) |
 | `php artisan ledger:key --show`   | Génère une clé sans modifier `.env`                           |
 
+## Jeu de démonstration
+
+```bash
+php artisan migrate:fresh --seed     # environ 45 s : reconstruit la base de démonstration
+```
+
+Le jeu de données est **simulé jour par jour au travers des services de
+l'application** (verrous, journal de stock scellé, dépenses générées, alertes,
+prévisions) : il respecte exactement les mêmes règles qu'une saisie réelle.
+Les dates sont relatives au jour de la reconstruction.
+
+| Exploitation | Contenu |
+|---|---|
+| **Fiompiana Soamiafara** (Antsirabe, engraisseur) | ~7 mois d'historique : 2 lots de porcs charcutiers terminés et vendus, 1 lot de charcutiers et 1 lot de porcelets en cours, 1 lot planifié, 1 bâtiment en maintenance. Fin du scénario : l'inventaire révèle des sacs de provende abîmés par l'humidité → **alerte de stock critique** et prévision « commander maintenant ». |
+| **Ferme Tsarahonenana** (Ambatolampy, engraisseur) | 1 lot en cours depuis 45 jours. Sert à démontrer l'**isolation** des données (mêmes noms de lots et d'aliments, invisibles d'une exploitation à l'autre). |
+
+### Comptes de démonstration
+
+Mot de passe commun : **`Kisoa2026!`**
+
+| Rôle | Exploitation | E-mail |
+|---|---|---|
+| Administrateur | — (plateforme) | `admin@kisoa.test` |
+| Responsable | Fiompiana Soamiafara | `haingo@soamiafara.test` |
+| Technicien | Fiompiana Soamiafara | `tojo@soamiafara.test` |
+| Technicienne | Fiompiana Soamiafara | `mialy@soamiafara.test` |
+| Responsable | Ferme Tsarahonenana | `fanja@tsarahonenana.test` |
+| Technicien | Ferme Tsarahonenana | `andry@tsarahonenana.test` |
+
+Les adresses utilisent le domaine réservé `.test` : aucune alerte ne peut partir
+vers une vraie boîte aux lettres.
+
 ## Documentation
 
 - [Modèle de données (MCD)](docs/MCD.md)
-
-> Les sections seeders et comptes de démonstration seront complétées avec le jeu
-> de données de démonstration.

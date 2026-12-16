@@ -15,4 +15,13 @@ return [
         'key' => env('LEDGER_KEY'),
     ],
 
+    'forecast' => [
+        /*
+        | Recalcul automatique de la prévision de rupture après chaque mouvement
+        | d'aliment. Désactivé pendant un import en masse (jeu de démonstration),
+        | où les prévisions sont calculées une seule fois à la fin.
+        */
+        'refresh_on_movement' => (bool) env('FORECAST_REFRESH_ON_MOVEMENT', true),
+    ],
+
 ];

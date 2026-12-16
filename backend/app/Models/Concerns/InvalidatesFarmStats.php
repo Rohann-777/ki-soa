@@ -20,6 +20,10 @@ trait InvalidatesFarmStats
     public static function bootInvalidatesFarmStats(): void
     {
         $invalidate = function (Model $model) {
+            if (FarmStatsCache::isMuted()) {
+                return;   // import en masse : une seule invalidation à la fin
+            }
+
             $farmId = (int) $model->farm_id;
             DB::afterCommit(fn () => app(FarmStatsCache::class)->invalidate($farmId));
         };

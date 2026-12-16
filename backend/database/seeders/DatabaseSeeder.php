@@ -2,24 +2,36 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
+/**
+ * Jeu de démonstration de Ki'soa :  php artisan migrate:fresh --seed
+ *
+ * Pas de WithoutModelEvents (présent par défaut dans Laravel) : les événements
+ * des modèles portent des règles de l'application (exploitation renseignée,
+ * effectif initial, immuabilité du journal, invalidation du cache, alertes).
+ */
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
+    /** Mot de passe commun aux comptes de démonstration. */
+    public const DEMO_PASSWORD = 'Kisoa2026!';
 
-    /**
-     * Seed the application's database.
-     */
     public function run(): void
     {
-        // User::factory(10)->create();
+        // Pendant le remplissage (import en masse) :
+        //  - jobs exécutés immédiatement (alertes enregistrées en base) ;
+        //  - aucun e-mail produit ;
+        //  - prévisions calculées une seule fois à la fin de chaque simulation.
+        config([
+            'queue.default' => 'sync',
+            'mail.default' => 'array',
+            'kisoa.forecast.refresh_on_movement' => false,
+        ]);
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
+        $this->call([
+            PlatformAdminSeeder::class,
+            SoamiafaraSeeder::class,
+            TsarahonenanaSeeder::class,
         ]);
     }
 }

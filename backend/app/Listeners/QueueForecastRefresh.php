@@ -15,6 +15,10 @@ class QueueForecastRefresh
 {
     public function handle(StockMovementRecorded $event): void
     {
+        if (! config('kisoa.forecast.refresh_on_movement')) {
+            return;
+        }
+
         if ($event->movement->input?->category === InputCategory::Feed) {
             ComputeStockForecast::dispatch($event->movement->input_id);
         }

@@ -23,7 +23,31 @@ final class FarmStatsCache
 {
     public const TTL_SECONDS = 600;
 
+    /** Invalidations suspendues (import en masse) : voir muted(). */
+    private static bool $muted = false;
+
     public function __construct(private readonly Repository $cache) {}
+
+    /**
+     * Exécute un traitement en masse sans invalider le cache à chaque écriture.
+     * L'appelant invalide une seule fois à la fin.
+     */
+    public static function muted(Closure $callback): mixed
+    {
+        $previous = self::$muted;
+        self::$muted = true;
+
+        try {
+            return $callback();
+        } finally {
+            self::$muted = $previous;
+        }
+    }
+
+    public static function isMuted(): bool
+    {
+        return self::$muted;
+    }
 
     public function remember(int $farmId, string $name, Closure $compute): mixed
     {
