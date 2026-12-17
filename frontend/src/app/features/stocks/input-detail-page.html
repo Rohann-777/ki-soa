@@ -6,6 +6,7 @@
 
 @if (item(); as i) {
   <header class="page-header">
+    <span class="page-icon"><mat-icon>inventory_2</mat-icon></span>
     <div>
       <h1>
         {{ i.name }}
@@ -34,27 +35,35 @@
     </div>
   </header>
 
-  <section class="facts">
-    <div>
-      <span class="label">Disponible</span
-      ><strong [class.negative]="i.is_critical"
-        >{{ i.quantity_available | number: '1.0-3' }} {{ i.unit }}</strong
-      >
+  <section class="stat-row facts">
+    <div class="stat" [class.critical]="i.is_critical">
+      <span class="stat-label">Disponible</span>
+      <span class="stat-value">{{ i.quantity_available | number: '1.0-3' }} {{ i.unit }}</span>
+      <span class="stat-hint">
+        @if (i.is_critical) {
+          <mat-icon>error</mat-icon> sous le seuil d'alerte
+        } @else {
+          seuil d'alerte {{ i.alert_threshold | number: '1.0-3' }} {{ i.unit }}
+        }
+      </span>
     </div>
-    <div>
-      <span class="label">Seuil d'alerte</span>{{ i.alert_threshold | number: '1.0-3' }}
-      {{ i.unit }}
+    <div class="stat">
+      <span class="stat-label">Dernier prix d'achat</span>
+      <span class="stat-value">{{ i.unit_price | ariary }}</span>
+      <span class="stat-hint">par {{ i.unit }}</span>
     </div>
-    <div>
-      <span class="label">Dernier prix d'achat</span>{{ i.unit_price | ariary }} / {{ i.unit }}
+    <div class="stat">
+      <span class="stat-label">Valeur du stock</span>
+      <span class="stat-value">{{ i.stock_value | ariary }}</span>
+      <span class="stat-hint">au dernier prix d'achat</span>
     </div>
-    <div><span class="label">Valeur du stock</span>{{ i.stock_value | ariary }}</div>
-    @if (i.package_size) {
-      <div>
-        <span class="label">Conditionnement</span>{{ i.package_size | number: '1.0-3' }}
-        {{ i.unit }}
-      </div>
-    }
+    <div class="stat">
+      <span class="stat-label">Conditionnement</span>
+      <span class="stat-value">{{
+        i.package_size ? (i.package_size | number: '1.0-3') + ' ' + i.unit : '—'
+      }}</span>
+      <span class="stat-hint">réapprovisionnement en {{ i.lead_time_days }} j</span>
+    </div>
   </section>
 
   @if (verifying()) {
@@ -63,16 +72,19 @@
 
   <!-- Résultat de la vérification cryptographique -->
   @if (ledger(); as l) {
-    <mat-card appearance="outlined" class="ledger" [class.altered]="!l.intact">
-      <mat-card-content>
+    <section class="ledger" [class.altered]="!l.intact" role="status">
+      <span class="ledger-icon">
+        <mat-icon>{{ l.intact ? 'verified' : 'gpp_bad' }}</mat-icon>
+      </span>
+      <div>
         @if (l.intact) {
-          <p class="ledger-title"><mat-icon>verified</mat-icon> Journal intègre</p>
+          <h2>Journal intègre</h2>
           <p>
             {{ l.movements_checked }} mouvement(s) vérifié(s) : chaque sceau HMAC-SHA256 est valide,
             la chaîne est continue et le stock affiché correspond au journal.
           </p>
         } @else {
-          <p class="ledger-title"><mat-icon>gpp_bad</mat-icon> Altération détectée</p>
+          <h2>Altération détectée</h2>
           <p>Le journal a été modifié en dehors de l'application :</p>
           <ul>
             @for (p of l.problems; track $index) {
@@ -83,8 +95,26 @@
             }
           </ul>
         }
-      </mat-card-content>
-    </mat-card>
+      </div>
+    </section>
+  }
+
+  @if (movements().length) {
+    <section class="panel chain-panel">
+      <header class="panel-header">
+        <div>
+          <h2>Chaîne des sceaux</h2>
+          <p>
+            Derniers mouvements : chacun est scellé en HMAC-SHA256 et contient le sceau du précédent
+          </p>
+        </div>
+        <button mat-button (click)="verify()" [disabled]="verifying()">
+          <mat-icon>verified_user</mat-icon>
+          Recalculer les sceaux
+        </button>
+      </header>
+      <app-seal-chain [movements]="movements()" />
+    </section>
   }
 
   <mat-card appearance="outlined">

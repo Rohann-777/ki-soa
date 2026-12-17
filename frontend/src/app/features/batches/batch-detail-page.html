@@ -6,6 +6,7 @@
 
 @if (batch(); as b) {
   <header class="page-header">
+    <span class="page-icon"><mat-icon>savings</mat-icon></span>
     <div>
       <h1>
         {{ b.code }} <span class="tag" [class]="b.status.value">{{ b.status.label }}</span>
@@ -40,27 +41,50 @@
     }
   </header>
 
-  <section class="facts">
-    <div>
-      <span class="label">Effectif</span><strong>{{ b.current_headcount }}</strong> /
-      {{ b.initial_headcount }} têtes
+  <section class="panel summary">
+    <div class="stat-row">
+      <div class="stat">
+        <span class="stat-label">Effectif</span>
+        <span class="stat-value">{{ b.current_headcount }}</span>
+        <span class="stat-hint">sur {{ b.initial_headcount }} têtes à l'entrée</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Début</span>
+        <span class="stat-value">{{ b.started_on | date: 'dd/MM/yyyy' }}</span>
+        <span class="stat-hint">{{ b.duration_days }} jours de campagne</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">{{ b.ended_on ? 'Fin' : 'Fin prévue' }}</span>
+        <span class="stat-value">{{ b.ended_on ?? b.expected_end_on | date: 'dd/MM/yyyy' }}</span>
+        <span class="stat-hint">{{ b.ended_on ? 'campagne clôturée' : 'date estimée' }}</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">Poids d'entrée</span>
+        <span class="stat-value">{{
+          b.initial_avg_weight_kg ? (b.initial_avg_weight_kg | number: '1.0-1') + ' kg' : '—'
+        }}</span>
+        <span class="stat-hint">moyen par animal</span>
+      </div>
     </div>
-    <div><span class="label">Début</span>{{ b.started_on | date: 'dd/MM/yyyy' }}</div>
-    <div>
-      <span class="label">{{ b.ended_on ? 'Fin' : 'Fin prévue' }}</span>
-      {{ b.ended_on ?? b.expected_end_on | date: 'dd/MM/yyyy' }}
-    </div>
-    <div><span class="label">Durée</span>{{ b.duration_days }} jours</div>
-    <div>
-      <span class="label">Poids d'entrée</span
-      >{{ b.initial_avg_weight_kg ? (b.initial_avg_weight_kg | number: '1.0-1') + ' kg' : '—' }}
-    </div>
-  </section>
-  @if (b.notes) {
-    <p class="muted">{{ b.notes }}</p>
-  }
 
-  <mat-tab-group animationDuration="0ms">
+    @if (progress(); as p) {
+      <div class="progress">
+        <div class="progress-head">
+          <span>Avancement de la campagne</span>
+          <strong>Jour {{ p.elapsed }} sur {{ p.planned }} · {{ p.percent }} %</strong>
+        </div>
+        <div class="progress-track">
+          <span class="progress-fill" [style.width.%]="p.percent"></span>
+        </div>
+      </div>
+    }
+
+    @if (b.notes) {
+      <p class="notes-text"><mat-icon>sticky_note_2</mat-icon>{{ b.notes }}</p>
+    }
+  </section>
+
+  <mat-tab-group animationDuration="200ms" class="panel tabs">
     <!-- Plan d'alimentation -->
     <mat-tab label="Rations">
       <div class="tab">

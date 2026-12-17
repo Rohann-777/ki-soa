@@ -12,8 +12,16 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth/auth-service';
+import { GaugeTone, RingGauge } from '../../shared/charts/ring-gauge';
 import { Farm, ForecastStatus, StockForecast } from '../../core/models';
 import { Notifier } from '../../core/notifier';
+
+const TONES: Record<ForecastStatus, GaugeTone> = {
+  order_now: 'danger',
+  order_soon: 'warning',
+  ok: 'ok',
+  no_consumption: 'neutral',
+};
 
 const STATUS_LABELS: Record<ForecastStatus, string> = {
   order_now: 'Commander maintenant',
@@ -42,6 +50,7 @@ const STATUS_LABELS: Record<ForecastStatus, string> = {
     MatInputModule,
     MatProgressBarModule,
     MatTooltipModule,
+    RingGauge,
   ],
   templateUrl: './forecasts-page.html',
   styleUrl: './forecasts-page.scss',
@@ -74,6 +83,11 @@ export class ForecastsPage {
   }
 
   /** Part du délai de réapprovisionnement encore couverte par le stock (jauge). */
+  /** Couleur de la jauge selon l'urgence (le libellé du statut l'accompagne toujours). */
+  protected tone(f: StockForecast): GaugeTone {
+    return TONES[f.status];
+  }
+
   protected gauge(f: StockForecast): number {
     if (f.days_remaining === null) {
       return 100;

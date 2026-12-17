@@ -21,17 +21,20 @@
   padding: 16px 20px;
 
   .value {
-    font: var(--mat-sys-headline-small);
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--kisoa-plum-900);
+    font-variant-numeric: tabular-nums;
   }
 
   &.margin {
-    background: var(--mat-sys-primary-container);
-    color: var(--mat-sys-on-primary-container);
+    background: var(--kisoa-success-bg);
+    border-color: transparent !important;
   }
 
   &.margin.loss {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    background: var(--kisoa-danger-bg);
   }
 }
 
@@ -55,22 +58,23 @@
 
   .bar {
     grid-column: 1 / -1;
-    height: 6px;
-    border-radius: 3px;
-    background: var(--mat-sys-surface-container-high);
+    height: 8px;
+    border-radius: 999px;
+    background: var(--kisoa-pink-50);
     overflow: hidden;
   }
 
   .fill {
     height: 100%;
+    border-radius: 999px;
   }
 
   .expense {
-    background: var(--mat-sys-tertiary);
+    background: var(--kisoa-series-expense);
   }
 
   .revenue {
-    background: var(--mat-sys-primary);
+    background: var(--kisoa-series-revenue);
   }
 }
 

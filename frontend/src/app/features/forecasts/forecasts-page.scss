@@ -1,45 +1,83 @@
 .forecasts {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  gap: 20px;
   margin-bottom: 24px;
 }
 
+// Liseré coloré en haut de la carte, doublé par l'étiquette de statut.
 .forecast {
-  border-left: 4px solid var(--mat-sys-primary);
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  --accent: var(--kisoa-success-accent);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--accent);
+  }
 
   &.order_soon {
-    border-left-color: var(--mat-sys-tertiary);
+    --accent: var(--kisoa-warning-accent);
   }
 
   &.order_now {
-    border-left-color: var(--mat-sys-error);
+    --accent: var(--kisoa-danger-accent);
   }
 
   &.no_consumption {
-    border-left-color: var(--mat-sys-outline-variant);
+    --accent: var(--kisoa-neutral-accent);
   }
 }
 
-mat-card-header {
-  margin-bottom: 12px;
-}
-
-.stock-line {
+.forecast-head {
   display: flex;
+  align-items: flex-start;
   justify-content: space-between;
-  margin-bottom: 8px;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  a {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--kisoa-plum-900);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  .muted {
+    font-size: 13px;
+  }
 }
 
-mat-progress-bar.warn {
-  --mat-progress-bar-active-indicator-color: var(--mat-sys-error);
+.forecast-body {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex: 1;
 }
 
 dl {
+  flex: 1;
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 6px 16px;
-  margin: 16px 0 0;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 13.5px;
 }
 
 dt {
@@ -49,6 +87,16 @@ dt {
 dd {
   margin: 0;
   text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+}
+
+.no-consumption {
+  flex: 1;
+  margin: 0;
 }
 
 .method {
@@ -56,7 +104,13 @@ dd {
   align-items: center;
   gap: 4px;
   margin: 16px 0 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--kisoa-pink-50);
   font: var(--mat-sys-body-small);
+}
+
+mat-accordion {
+  display: block;
 }
 
 .method-list li {
@@ -69,4 +123,15 @@ dd {
   gap: 16px;
   flex-wrap: wrap;
   margin-top: 16px;
+}
+
+@media (max-width: 480px) {
+  .forecasts {
+    grid-template-columns: 1fr;
+  }
+
+  .forecast-body {
+    flex-direction: column;
+    align-items: stretch;
+  }
 }

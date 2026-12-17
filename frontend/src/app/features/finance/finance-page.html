@@ -1,4 +1,5 @@
 <header class="page-header">
+  <span class="page-icon"><mat-icon>payments</mat-icon></span>
   <div>
     <h1>Finances</h1>
     <p class="subtitle">Marge simplifiée = recettes − dépenses</p>
@@ -23,7 +24,7 @@
   <section class="totals">
     <mat-card appearance="outlined" class="total">
       <span class="label">Recettes</span>
-      <span class="value positive">{{ s.revenues.total | ariary }}</span>
+      <span class="value">{{ s.revenues.total | ariary }}</span>
     </mat-card>
     <mat-card appearance="outlined" class="total">
       <span class="label">Dépenses</span>
@@ -107,8 +108,10 @@
         <ng-container matColumnDef="code">
           <th mat-header-cell *matHeaderCellDef>Lot</th>
           <td mat-cell *matCellDef="let r">
-            <a [routerLink]="['/batches', r.batch.id]">{{ r.batch.code }}</a
-            ><br /><span class="muted">{{ r.batch.building }}</span>
+            <a [routerLink]="['/batches', r.batch.id]">{{ r.batch.code }}</a><br /><span
+              class="muted"
+              >{{ r.batch.building }}</span
+            >
           </td>
         </ng-container>
         <ng-container matColumnDef="duration">

@@ -94,6 +94,23 @@ export class BatchDetailPage {
   );
 
   protected readonly isActive = computed(() => this.batch()?.status.value === 'active');
+
+  /** Avancement d'un lot en cours : jours écoulés sur la durée prévue. */
+  protected readonly progress = computed(() => {
+    const batch = this.batch();
+
+    if (!batch || batch.status.value !== 'active') {
+      return null;
+    }
+
+    const day = 86_400_000;
+    const start = new Date(`${batch.started_on}T00:00:00`).getTime();
+    const end = new Date(`${batch.expected_end_on}T00:00:00`).getTime();
+    const planned = Math.max(1, Math.round((end - start) / day));
+    const elapsed = Math.max(0, Math.round((Date.now() - start) / day));
+
+    return { elapsed, planned, percent: Math.min(100, Math.round((elapsed / planned) * 100)) };
+  });
   protected readonly rationColumns = ['input', 'kg', 'period', 'need', 'actions'];
   protected readonly outputColumns = [
     'date',

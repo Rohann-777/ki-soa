@@ -1,4 +1,5 @@
 <header class="page-header">
+  <span class="page-icon"><mat-icon>event_upcoming</mat-icon></span>
   <div>
     <h1>Prévisions de rupture</h1>
     <p class="subtitle">
@@ -18,37 +19,29 @@
 
 <section class="forecasts">
   @for (f of forecasts(); track f.input.id) {
-    <mat-card appearance="outlined" class="forecast" [class]="f.status">
-      <mat-card-header>
-        <mat-card-title
-          ><a [routerLink]="['/stocks', f.input.id]">{{ f.input.name }}</a></mat-card-title
-        >
-        <mat-card-subtitle
-          ><span class="tag" [class]="f.status">{{
-            statusLabels[f.status]
-          }}</span></mat-card-subtitle
-        >
-      </mat-card-header>
-      <mat-card-content>
-        <div class="stock-line">
-          <span
-            >Stock :
-            <strong
-              >{{ f.input.quantity_available | number: '1.0-1' }} {{ f.input.unit }}</strong
-            ></span
-          >
-          <span class="muted"
-            >{{ f.avg_daily_consumption | number: '1.0-1' }} {{ f.input.unit }}/jour</span
-          >
+    <article class="panel forecast" [class]="f.status">
+      <header class="forecast-head">
+        <div>
+          <a [routerLink]="['/stocks', f.input.id]">{{ f.input.name }}</a>
+          <span class="muted">
+            {{ f.input.quantity_available | number: '1.0-1' }} {{ f.input.unit }} en stock ·
+            {{ f.avg_daily_consumption | number: '1.0-1' }} {{ f.input.unit }}/jour
+          </span>
         </div>
-        <mat-progress-bar
-          mode="determinate"
-          [value]="gauge(f)"
-          [class.warn]="f.status === 'order_now'"
+        <span class="tag" [class]="f.status">{{ statusLabels[f.status] }}</span>
+      </header>
+
+      <div class="forecast-body">
+        <app-ring-gauge
+          [percent]="gauge(f)"
+          [display]="f.days_remaining === null ? '∞' : ((f.days_remaining | number: '1.0-1') ?? '')"
+          unit="jours"
+          label="de stock"
+          [tone]="tone(f)"
           [matTooltip]="
-            'Stock exprimé en jours, comparé à deux fois le délai de réapprovisionnement (' +
+            'Anneau plein : au moins deux fois le délai de réapprovisionnement (' +
             f.input.lead_time_days +
-            ' j)'
+            ' j) en stock'
           "
         />
 
@@ -69,18 +62,24 @@
             </dd>
           </dl>
         } @else {
-          <p class="muted">Aucun lot en cours ne consomme cet aliment : pas de rupture prévue.</p>
+          <p class="muted no-consumption">
+            Aucun lot en cours ne consomme cet aliment : pas de rupture prévue.
+          </p>
         }
+      </div>
 
-        <p class="method muted">
-          <mat-icon inline>calculate</mat-icon> {{ f.method.label }} · calculé le
-          {{ f.computed_at | date: 'dd/MM HH:mm' }}
-        </p>
-      </mat-card-content>
-    </mat-card>
+      <p class="method muted">
+        <mat-icon inline>calculate</mat-icon> {{ f.method.label }} · calculé le
+        {{ f.computed_at | date: 'dd/MM HH:mm' }}
+      </p>
+    </article>
   } @empty {
     @if (!resource.isLoading()) {
-      <p class="muted">Aucune prévision calculée pour l'instant.</p>
+      <div class="panel empty-state">
+        <mat-icon>event_available</mat-icon>
+        <strong>Aucune prévision calculée pour l'instant</strong>
+        <span>Elles apparaissent après le premier mouvement d'aliment.</span>
+      </div>
     }
   }
 </section>

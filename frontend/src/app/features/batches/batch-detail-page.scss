@@ -5,6 +5,7 @@
 h1 .tag {
   vertical-align: middle;
   margin-left: 8px;
+  font-family: var(--kisoa-font);
 }
 
 .actions {
@@ -13,25 +14,66 @@ h1 .tag {
   flex-wrap: wrap;
 }
 
-.facts {
+// --- Synthèse du lot ---------------------------------------------------------------
+
+.summary {
+  margin-bottom: 20px;
+}
+
+.progress {
+  margin-top: 18px;
+}
+
+.progress-head {
   display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  margin-bottom: 16px;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--mat-sys-on-surface-variant);
 
-  div {
-    display: flex;
-    flex-direction: column;
-  }
-
-  .label {
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-medium);
+  strong {
+    color: var(--kisoa-plum-900);
   }
 }
 
+.progress-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--kisoa-pink-100);
+}
+
+.progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--kisoa-gradient);
+  transform-origin: left;
+  animation: fill-in 900ms var(--kisoa-ease-out) both;
+}
+
+.notes-text {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 16px 0 0;
+  color: var(--kisoa-plum-700);
+
+  mat-icon {
+    flex: none;
+    color: var(--kisoa-pink-400);
+  }
+}
+
+// --- Onglets dans un panneau -----------------------------------------------------------
+
+.tabs {
+  display: block;
+  padding: 6px 8px 8px;
+}
+
 .tab {
-  padding: 16px 0;
+  padding: 16px 8px;
 }
 
 .inline-form {
@@ -40,18 +82,28 @@ h1 .tag {
   align-items: baseline;
   gap: 12px;
   margin-top: 24px;
-  padding: 16px;
-  border-radius: 12px;
-  background: var(--mat-sys-surface-container-low);
+  padding: 18px 20px 8px;
+  border: 1px dashed var(--kisoa-pink-200);
+  border-radius: var(--kisoa-radius);
+  background: var(--kisoa-pink-50);
 
   h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
     flex-basis: 100%;
     margin: 0 0 4px;
-    font: var(--mat-sys-title-small);
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--kisoa-plum-900);
   }
 
   mat-form-field {
     width: 200px;
+  }
+
+  .mdc-text-field--outlined {
+    background: #ffffff;
   }
 
   .wide {
@@ -73,7 +125,7 @@ h1 .tag {
 dl {
   display: grid;
   grid-template-columns: auto 1fr;
-  gap: 8px 16px;
+  gap: 10px 16px;
   margin: 0;
 }
 
@@ -84,8 +136,20 @@ dt {
 dd {
   margin: 0;
   text-align: right;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .small {
   font: var(--mat-sys-body-small);
+}
+
+@keyframes fill-in {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.results .mat-mdc-card {
+  margin-top: 0;
 }

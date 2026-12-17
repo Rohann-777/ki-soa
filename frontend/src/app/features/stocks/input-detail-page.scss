@@ -5,6 +5,7 @@
 h1 .tag {
   vertical-align: middle;
   margin-left: 8px;
+  font-family: var(--kisoa-font);
 }
 
 .actions {
@@ -15,48 +16,112 @@ h1 .tag {
 }
 
 .facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 32px;
-  margin-bottom: 16px;
+  margin-bottom: 20px;
 
-  div {
-    display: flex;
-    flex-direction: column;
+  .stat {
+    background: #ffffff;
+    border: 1px solid var(--kisoa-pink-50);
+    box-shadow: var(--kisoa-shadow-sm);
   }
 
-  .label {
-    color: var(--mat-sys-on-surface-variant);
-    font: var(--mat-sys-label-medium);
+  .stat.critical {
+    background: var(--kisoa-danger-bg);
+    border-color: transparent;
+
+    .stat-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-weight: 600;
+      color: var(--kisoa-danger);
+    }
+
+    mat-icon {
+      width: 16px;
+      height: 16px;
+      font-size: 16px;
+    }
   }
 }
+
+// --- Résultat de la vérification cryptographique ------------------------------------
 
 .ledger {
-  margin-bottom: 16px;
-  background: var(--mat-sys-primary-container);
-  color: var(--mat-sys-on-primary-container);
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid rgb(0 113 90 / 18%);
+  border-radius: var(--kisoa-radius-lg);
+  background: var(--kisoa-success-bg);
+  color: var(--kisoa-plum-900);
+  animation: pop 300ms var(--kisoa-ease-spring);
 
   &.altered {
-    background: var(--mat-sys-error-container);
-    color: var(--mat-sys-on-error-container);
+    border-color: rgb(179 38 30 / 20%);
+    background: var(--kisoa-danger-bg);
   }
 
-  p {
-    margin: 0 0 8px;
+  h2 {
+    margin: 2px 0 4px;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  p,
+  ul {
+    margin: 0;
+    color: var(--kisoa-plum-700);
   }
 }
 
-.ledger-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font: var(--mat-sys-title-medium);
+.ledger-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
+  background: #ffffff;
+  color: var(--kisoa-success);
+
+  .altered & {
+    color: var(--kisoa-danger);
+  }
+
+  mat-icon {
+    width: 28px;
+    height: 28px;
+    font-size: 28px;
+  }
 }
+
+.chain-panel {
+  margin-bottom: 20px;
+}
+
+// --- Journal des mouvements -----------------------------------------------------------
 
 .reason {
   max-width: 320px;
 }
 
 mat-card-header {
-  margin-bottom: 8px;
+  padding: 20px 24px 12px;
+}
+
+.hash {
+  padding: 3px 8px;
+  border-radius: 8px;
+  background: var(--kisoa-pink-50);
+  color: var(--kisoa-pink-800);
+  white-space: nowrap;
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.98);
+  }
 }

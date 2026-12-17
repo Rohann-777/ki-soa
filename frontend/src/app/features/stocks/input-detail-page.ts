@@ -15,6 +15,7 @@ import { Notifier } from '../../core/notifier';
 import { AriaryPipe } from '../../shared/ariary-pipe';
 import { InputFormDialog } from './input-form-dialog';
 import { MovementDialog } from './movement-dialog';
+import { SealChain } from './seal-chain';
 
 @Component({
   selector: 'app-input-detail-page',
@@ -31,6 +32,7 @@ import { MovementDialog } from './movement-dialog';
     MatProgressBarModule,
     MatTableModule,
     MatTooltipModule,
+    SealChain,
   ],
   templateUrl: './input-detail-page.html',
   styleUrl: './input-detail-page.scss',
