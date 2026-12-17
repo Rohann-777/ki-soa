@@ -9,7 +9,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Input } from '../../core/models';
 import { OptionsService } from '../../core/options-service';
-import { applyServerErrors, errorMessage } from '../../shared/forms';
+import { applyServerErrors, errorMessage, OUTLINE_FIELDS } from '../../shared/forms';
 
 /**
  * Création ou modification de la fiche d'un intrant.
@@ -17,6 +17,7 @@ import { applyServerErrors, errorMessage } from '../../shared/forms';
  */
 @Component({
   selector: 'app-input-form-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

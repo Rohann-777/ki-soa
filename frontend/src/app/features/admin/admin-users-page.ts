@@ -36,6 +36,7 @@ import { UserFormDialog } from './user-form-dialog';
   ],
   template: `
     <header class="page-header">
+      <span class="page-icon"><mat-icon>manage_accounts</mat-icon></span>
       <div>
         <h1>Comptes et rôles</h1>
         <p class="subtitle">Administrateurs, responsables d'exploitation et techniciens</p>
@@ -86,8 +87,7 @@ import { UserFormDialog } from './user-form-dialog';
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>Nom</th>
             <td mat-cell *matCellDef="let u">
-              <strong>{{ u.name }}</strong
-              ><br /><span class="muted">{{ u.email }}</span>
+              <strong>{{ u.name }}</strong><br /><span class="muted">{{ u.email }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="role">

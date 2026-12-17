@@ -37,6 +37,7 @@ import { BuildingFormDialog } from './building-form-dialog';
   ],
   template: `
     <header class="page-header">
+      <span class="page-icon"><mat-icon>warehouse</mat-icon></span>
       <div>
         <h1>Bâtiments et productions</h1>
         <p class="subtitle">Unités de production de l'exploitation</p>

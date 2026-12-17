@@ -10,7 +10,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Farm, Paginated, User } from '../../core/models';
 import { OptionsService } from '../../core/options-service';
-import { applyServerErrors, errorMessage } from '../../shared/forms';
+import { applyServerErrors, errorMessage, OUTLINE_FIELDS } from '../../shared/forms';
 
 /**
  * Création ou modification d'un compte par l'administrateur.
@@ -20,6 +20,7 @@ import { applyServerErrors, errorMessage } from '../../shared/forms';
  */
 @Component({
   selector: 'app-user-form-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

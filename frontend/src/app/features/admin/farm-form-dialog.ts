@@ -8,10 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Farm, Paginated, User } from '../../core/models';
 import { OptionsService } from '../../core/options-service';
-import { applyServerErrors, errorMessage } from '../../shared/forms';
+import { applyServerErrors, errorMessage, OUTLINE_FIELDS } from '../../shared/forms';
 
 @Component({
   selector: 'app-farm-form-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

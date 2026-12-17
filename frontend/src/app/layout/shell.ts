@@ -13,6 +13,7 @@ import { map } from 'rxjs';
 import { AuthService } from '../core/auth/auth-service';
 import { Role } from '../core/models';
 import { BrandLogo } from '../shared/brand-logo';
+import { OUTLINE_FIELDS } from '../shared/forms';
 import { NotificationBell } from './notification-bell';
 
 interface NavItem {
@@ -115,6 +116,8 @@ function readCollapsed(): boolean {
     BrandLogo,
     NotificationBell,
   ],
+  // Champs de saisie "contour" sur tous les écrans (les fenêtres le déclarent elles-mêmes).
+  providers: [OUTLINE_FIELDS],
   templateUrl: './shell.html',
   styleUrl: './shell.scss',
 })

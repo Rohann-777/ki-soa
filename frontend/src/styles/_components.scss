@@ -1,0 +1,324 @@
+// Habillage commun des composants Material de Ki'soa : en-têtes de page,
+// cartes, filtres, tableaux, pagination, onglets, boîtes de dialogue.
+// Tous les écrans en profitent sans changer leur gabarit.
+
+@use '@angular/material' as mat;
+
+html {
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-headline-color: var(--kisoa-plum-500),
+      header-headline-size: 11.5px,
+      header-headline-weight: 700,
+      header-headline-tracking: 0.06em,
+      header-container-height: 44px,
+      row-item-container-height: 56px,
+      row-item-outline-color: var(--kisoa-pink-50),
+      row-item-label-text-size: 14px,
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+      container-text-color: var(--kisoa-plum-500),
+    )
+  );
+  @include mat.tabs-overrides(
+    (
+      active-indicator-color: var(--kisoa-pink-600),
+      active-indicator-height: 3px,
+      active-indicator-shape: 3px 3px 0 0,
+      active-label-text-color: var(--kisoa-pink-700),
+      active-focus-label-text-color: var(--kisoa-pink-700),
+      active-hover-label-text-color: var(--kisoa-pink-800),
+      inactive-label-text-color: var(--kisoa-plum-500),
+      divider-color: var(--kisoa-pink-100),
+      label-text-weight: 600,
+    )
+  );
+  @include mat.dialog-overrides(
+    (
+      container-color: #ffffff,
+      // Material 3 plafonne à 560 px : les formulaires demandent 600 à 640 px.
+      container-max-width: min(720px, calc(100vw - 32px)),
+      subhead-color: var(--kisoa-plum-900),
+      subhead-weight: 600,
+      headline-padding: 28px 28px 8px,
+      content-padding: 12px 28px,
+      with-actions-content-padding: 12px 28px 4px,
+      actions-padding: 12px 24px 22px,
+    )
+  );
+  @include mat.expansion-overrides(
+    (
+      container-shape: var(--kisoa-radius),
+      container-background-color: #ffffff,
+    )
+  );
+  @include mat.button-overrides(
+    (
+      outlined-outline-color: var(--kisoa-pink-200),
+      outlined-label-text-color: var(--kisoa-pink-700),
+      text-label-text-color: var(--kisoa-pink-700),
+    )
+  );
+}
+
+// --- En-tête de page : pastille d'icône, titre, sous-titre, actions -------------
+
+.page-header {
+  align-items: center;
+
+  > div:first-of-type {
+    min-width: 0;
+  }
+
+  // Pastille, puis titre qui prend la place libre, puis actions à droite.
+  > .page-icon + div {
+    flex: 1;
+  }
+
+  h1 {
+    font-family: var(--kisoa-font-display);
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.15;
+  }
+
+  .subtitle {
+    font-size: 14px;
+  }
+}
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 0;
+}
+
+.page-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  border-radius: 18px;
+  background: var(--kisoa-gradient);
+  color: #ffffff;
+  box-shadow: 0 10px 22px -10px rgb(206 66 122 / 60%);
+
+  mat-icon {
+    width: 26px;
+    height: 26px;
+    font-size: 26px;
+  }
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+// --- Cartes : blanches, ombre douce (comme les panneaux) -------------------------
+
+.mat-mdc-card-outlined {
+  overflow: hidden;
+  border-color: var(--kisoa-pink-50) !important;
+  box-shadow: var(--kisoa-shadow-sm);
+}
+
+// --- Barre de filtres : champs compacts sur fond rosé ------------------------------
+
+.filters {
+  padding: 4px 0;
+
+  mat-form-field {
+    width: 220px;
+  }
+
+  .mdc-text-field--outlined {
+    background: #ffffff;
+    border-radius: 14px;
+  }
+}
+
+.mat-mdc-card-outlined > .mat-mdc-card-content:has(> .filters) {
+  padding: 16px 20px;
+  background: linear-gradient(180deg, #fff8fb 0%, #ffffff 100%);
+  border-bottom: 1px solid var(--kisoa-pink-50);
+}
+
+// --- Tableaux -------------------------------------------------------------------
+
+.mat-mdc-table {
+  .mat-mdc-header-row {
+    background: #fdf6f9;
+  }
+
+  .mat-mdc-header-cell {
+    text-transform: uppercase;
+    border-bottom-color: var(--kisoa-pink-100);
+  }
+
+  .mat-mdc-header-cell:first-child,
+  .mat-mdc-cell:first-child {
+    padding-left: 24px;
+  }
+
+  .mat-mdc-header-cell:last-child,
+  .mat-mdc-cell:last-child {
+    padding-right: 24px;
+  }
+
+  .mat-mdc-row {
+    transition: background-color 150ms ease;
+
+    &:hover {
+      background: #fff7fa;
+    }
+  }
+
+  .mat-mdc-cell a {
+    color: var(--kisoa-pink-700);
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Ligne "aucun résultat".
+  .mat-row .mat-cell.muted,
+  tr.mat-row > td.muted {
+    padding: 40px 24px;
+    text-align: center;
+    font-style: italic;
+  }
+}
+
+.mat-mdc-paginator {
+  border-top: 1px solid var(--kisoa-pink-50);
+}
+
+.mat-mdc-card .mat-mdc-progress-bar {
+  --mat-progress-bar-track-height: 3px;
+  --mat-progress-bar-active-indicator-height: 3px;
+}
+
+// --- Boîtes de dialogue --------------------------------------------------------------
+
+.mat-mdc-dialog-container {
+  .mat-mdc-dialog-title {
+    font-family: var(--kisoa-font-display);
+    font-size: 22px;
+  }
+
+  .mat-mdc-dialog-actions {
+    gap: 8px;
+  }
+
+  // Le formulaire suit la largeur de la boîte, avec un peu d'air pour les aides.
+  .dialog-form {
+    min-width: 0;
+    row-gap: 14px;
+    padding-top: 6px;
+  }
+}
+
+// Titres des cartes Material, alignés sur ceux des panneaux.
+.mat-mdc-card-header {
+  padding: 20px 24px 12px;
+
+  .mat-mdc-card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--kisoa-plum-900);
+  }
+
+  .mat-mdc-card-subtitle {
+    font-size: 13px;
+  }
+}
+
+.cdk-overlay-dark-backdrop {
+  background: rgb(46 20 38 / 45%);
+  backdrop-filter: blur(3px);
+}
+
+// --- Bloc vide (aucun élément) -------------------------------------------------------
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--mat-sys-on-surface-variant);
+
+  mat-icon {
+    width: 40px;
+    height: 40px;
+    font-size: 40px;
+    color: var(--kisoa-pink-300);
+  }
+
+  strong {
+    color: var(--kisoa-plum-900);
+  }
+}
+
+// --- Fiche de synthèse (en-tête des pages de détail) ----------------------------------
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 12px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: var(--kisoa-radius);
+  background: var(--kisoa-pink-50);
+
+  .stat-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .stat-value {
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--kisoa-plum-900);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-hint {
+    font-size: 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+}
+
+@media (max-width: 599px) {
+  .page-header h1 {
+    font-size: 24px;
+  }
+
+  .page-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+  }
+
+  .filters mat-form-field {
+    width: 100%;
+  }
+}

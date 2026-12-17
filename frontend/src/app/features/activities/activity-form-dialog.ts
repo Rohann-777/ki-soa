@@ -9,11 +9,18 @@ import { MatSelectModule } from '@angular/material/select';
 import { AuthService } from '../../core/auth/auth-service';
 import { Activity, Batch, Paginated, StaffMember } from '../../core/models';
 import { OptionsService } from '../../core/options-service';
-import { applyServerErrors, errorMessage, nowForInput, toApiDateTime } from '../../shared/forms';
+import {
+  applyServerErrors,
+  errorMessage,
+  nowForInput,
+  toApiDateTime,
+  OUTLINE_FIELDS,
+} from '../../shared/forms';
 
 /** Saisie ou correction d'une activité technique. */
 @Component({
   selector: 'app-activity-form-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

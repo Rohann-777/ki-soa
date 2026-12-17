@@ -9,7 +9,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Input, StockMovement } from '../../core/models';
-import { applyServerErrors, errorMessage } from '../../shared/forms';
+import { applyServerErrors, errorMessage, OUTLINE_FIELDS } from '../../shared/forms';
 
 type MovementType = 'entry' | 'exit' | 'adjustment';
 
@@ -19,6 +19,7 @@ type MovementType = 'entry' | 'exit' | 'adjustment';
  */
 @Component({
   selector: 'app-movement-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     DecimalPipe,
     ReactiveFormsModule,

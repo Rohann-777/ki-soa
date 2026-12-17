@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 @use './styles/theme-colors' as palettes;
 @use './styles/tokens';
+@use './styles/components';
 
 // --- Thème Angular Material ----------------------------------------------------
 // Palettes générées par `ng generate @angular/material:theme-color` à partir du

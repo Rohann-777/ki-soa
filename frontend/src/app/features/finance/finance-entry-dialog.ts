@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Batch, FinanceEntry, Paginated } from '../../core/models';
 import { OptionsService } from '../../core/options-service';
-import { applyServerErrors, errorMessage, toApiDate } from '../../shared/forms';
+import { applyServerErrors, errorMessage, toApiDate, OUTLINE_FIELDS } from '../../shared/forms';
 
 export interface FinanceEntryDialogData {
   kind: 'expenses' | 'revenues';
@@ -19,6 +19,7 @@ export interface FinanceEntryDialogData {
 /** Saisie manuelle d'une dépense (main-d'œuvre, énergie…) ou d'une recette (fumier…). */
 @Component({
   selector: 'app-finance-entry-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

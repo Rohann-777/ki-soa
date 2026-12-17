@@ -44,6 +44,7 @@ import { InputFormDialog } from './input-form-dialog';
   ],
   template: `
     <header class="page-header">
+      <span class="page-icon"><mat-icon>inventory_2</mat-icon></span>
       <div>
         <h1>Stocks</h1>
         <p class="subtitle">Intrants et journal de stock scellé (HMAC-SHA256)</p>

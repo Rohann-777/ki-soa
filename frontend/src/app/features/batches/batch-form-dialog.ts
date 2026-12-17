@@ -8,12 +8,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { Batch, Building, Paginated, Production } from '../../core/models';
-import { applyServerErrors, errorMessage, toApiDate } from '../../shared/forms';
+import { applyServerErrors, errorMessage, toApiDate, OUTLINE_FIELDS } from '../../shared/forms';
 import { BatchesApi } from './batches-api';
 
 /** Création d'un lot (campagne). */
 @Component({
   selector: 'app-batch-form-dialog',
+  providers: [OUTLINE_FIELDS],
   imports: [
     ReactiveFormsModule,
     MatButtonModule,

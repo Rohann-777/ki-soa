@@ -28,6 +28,7 @@ import { FarmFormDialog } from './farm-form-dialog';
   ],
   template: `
     <header class="page-header">
+      <span class="page-icon"><mat-icon>agriculture</mat-icon></span>
       <div>
         <h1>Exploitations</h1>
         <p class="subtitle">Chaque exploitation ne voit que ses propres données</p>
@@ -59,8 +60,7 @@ import { FarmFormDialog } from './farm-form-dialog';
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>Exploitation</th>
             <td mat-cell *matCellDef="let f">
-              <strong>{{ f.name }}</strong
-              ><br /><span class="muted">{{ f.location }}</span>
+              <strong>{{ f.name }}</strong><br /><span class="muted">{{ f.location }}</span>
             </td>
           </ng-container>
           <ng-container matColumnDef="type">

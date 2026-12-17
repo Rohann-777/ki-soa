@@ -1,5 +1,12 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { AbstractControl, FormGroup } from '@angular/forms';
+import { MAT_FORM_FIELD_DEFAULT_OPTIONS } from '@angular/material/form-field';
+
+/** Champs de saisie en style « contour » (à placer dans les providers d'un composant). */
+export const OUTLINE_FIELDS = {
+  provide: MAT_FORM_FIELD_DEFAULT_OPTIONS,
+  useValue: { appearance: 'outline' },
+};
 
 /**
  * Message à afficher sous un champ : erreur renvoyée par Laravel (422) en
