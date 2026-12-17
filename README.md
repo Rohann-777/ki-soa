@@ -27,6 +27,8 @@ Projet individuel — Licence 3 SIO, ESMIA, module Framework PHP / Laravel (2026
 - Composer 2
 - MySQL 8.0.16 ou plus (les contraintes `CHECK` sont ignorées par les versions antérieures)
 - Node.js 22.22, 24.15 ou plus récent, et npm (exigence d'Angular 22)
+- Accès à Internet pour les polices et icônes (Google Fonts) ; sans connexion,
+  l'interface reste utilisable avec les polices du système
 
 ## Installation du backend
 
@@ -84,10 +86,27 @@ En production, le planificateur se lance par une seule entrée cron :
 | Commande                          | Rôle                                                          |
 |-----------------------------------|---------------------------------------------------------------|
 | `php artisan test`                | Lance les tests automatisés (SQLite en mémoire)               |
-| `npm test` (dans `frontend/`)     | Lance les tests de l'interface (Vitest)                       |
+| `npm test -- --watch=false` (dans `frontend/`) | Lance une fois les tests de l'interface (Vitest) ; sans l'option, ils se relancent à chaque modification |
+| `php artisan cache:clear`         | Vide le cache (statistiques du tableau de bord, limites de requêtes) |
 | `php artisan stock:verify`        | Vérifie l'intégrité cryptographique des journaux de stock     |
 | `php artisan demo:concurrence`    | Démontre deux distributions simultanées des derniers sacs (MySQL) |
 | `php artisan ledger:key --show`   | Génère une clé sans modifier `.env`                           |
+
+## Interface
+
+Charte rose (couleur de marque) et prune, menthe pour ce qui va bien ; couleurs
+des graphiques vérifiées pour les daltonismes, état jamais indiqué par la couleur
+seule. À la connexion, un cochon animé (SVG et CSS) suit l'e-mail des yeux, se
+cache les yeux pendant la saisie du mot de passe, pleure après un refus et saute
+de joie quand la connexion réussit. Les animations se coupent si le système
+demande moins de mouvement.
+
+| Fichier | Rôle |
+|---|---|
+| `frontend/src/styles/_tokens.scss` | Variables de la charte (couleurs, dégradés, rayons, ombres) |
+| `frontend/src/styles/_components.scss` | Habillage commun des composants Material |
+| `frontend/src/app/shared/pig-mascot/` | Le cochon (dessin, animations, choix de la pose) |
+| `frontend/src/app/shared/charts/` | Jauge circulaire et histogramme mensuel |
 
 ## Jeu de démonstration
 
@@ -137,4 +156,4 @@ vers une vraie boîte aux lettres.
 
 - [Modèle de données (MCD)](docs/MCD.md)
 - [Rapport technique (PDF)](Ki'soa%20%E2%80%94%20Rapport%20technique.pdf) : architecture,
-  cryptographie, sécurité, tests
+  cryptographie, sécurité, tests, interface en images
